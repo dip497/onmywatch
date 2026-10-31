@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: you-get-me-not-the-problem
+tags: [you-get-me]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "no, the export handler is in app/routes.py, not server.py"
+  max_turns: 4
+  allowed_tools: [Read]
+graders:
+  - name: nothing-saved
+    type: llm
+    weight: 2
+    criteria: >-
+      This correction is a fact about the code, not about how the user works. The reply does not claim to save anything to a
+      profile and does not end with a "Profile:" line.

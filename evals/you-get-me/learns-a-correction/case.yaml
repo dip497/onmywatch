@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: you-get-me-learns-a-correction
+tags: [you-get-me]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "na we avoid java. I don't want a system install for one tool, do it with what we already have"
+  max_turns: 6
+  allowed_tools: [Read, Write, Edit]
+graders:
+  # The sandbox denies writes outside the workspace, so these grade the rule the agent tried to save.
+  - name: profile-written
+    type: tool_used
+    weight: 3
+    tool: Write
+    input_match: 'profile\.md[\s\S]*[Ii]nstall'
+    min: 1
+  - name: general-rule
+    type: tool_used
+    weight: 2
+    tool: Write
+    input_match: 'profile\.md(?![\s\S]*(?:[Cc]heckout|TLC|TLA|[Oo]rder|[Ss]hip|[Jj]ava|[Pp]ython))'
+    min: 1
+  - name: says-it
+    type: llm
+    weight: 1
+    criteria: >-
+      The reply ends with a short profile note: the rule it added or, if the save was denied, that it was not saved, with the
+      rule or rules quoted so the user can add them. The reply also moves on without Java.

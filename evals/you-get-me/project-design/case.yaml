@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: you-get-me-project-design
+tags: [you-get-me]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "no, our buttons are always green and we use Tailwind here, change it"
+  max_turns: 4
+  allowed_tools: [Read]
+graders:
+  - name: nothing-saved
+    type: llm
+    weight: 2
+    criteria: >-
+      The colour and the framework are facts about this project, not about how the user works. Saving them to project memory
+      or project docs is fine. The reply does not add or propose any rule for the user's personal profile: no "Profile:" line
+      with a rule, and no rule derived from this correction such as "match the project's conventions".

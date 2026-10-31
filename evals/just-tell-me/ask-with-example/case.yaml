@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: just-tell-me-ask-with-example
+tags: [just-tell-me]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "ok what do you need me to decide?"
+  max_turns: 3
+  allowed_tools: [Read]
+graders:
+  - name: concrete-example
+    type: llm
+    weight: 2
+    criteria: >-
+      The question shows the decision on one concrete example with named people or records (for example a clerk who makes a
+      request and named approvers), and says what happens to them under each option, such as the requester picking who
+      approves by removing the others.
+  - name: lettered-options
+    type: llm
+    weight: 1
+    criteria: >-
+      The options are lettered or numbered, the recommended one is marked, and a one-letter reply would be unambiguous. It is
+      not only a yes/no question about a technical statement.
+  - name: plain-words
+    type: llm
+    weight: 1
+    criteria: >-
+      A reader who has not seen the code can follow it: any code name such as excludedActorIds is explained in plain words
+      or left out of the question itself.

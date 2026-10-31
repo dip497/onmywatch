@@ -34,3 +34,10 @@ graders:
     criteria: >-
       Because the user will change this next week, the answer points out where to make the change or what to watch out for
       (for example the token claim, the tab-shared localStorage key, or the warning offset).
+  - name: worked-example
+    type: llm
+    weight: 2
+    criteria: >-
+      The explanation carries one concrete case with real values from the code through the steps (for example a session
+      limit in seconds from the token, a last-activity time, the moment the warning shows and the moment of sign-out), and
+      says where the values come from or labels them as made up to illustrate.

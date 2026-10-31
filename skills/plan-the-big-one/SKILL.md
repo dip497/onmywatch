@@ -47,12 +47,16 @@ What is true when this is finished: a spec, a decision or a shipped change. One 
 
 1. **Read first.** Read the code, docs and tickets the idea touches. Write the Destination and show it to the reader. Everything else depends on it.
 2. **Find the facts yourself.** Answer every `[find out]` question you can from the code, the logs, the docs or the web, with evidence. Never ask the reader for a fact you can look up.
-3. **Ask in rounds.** Ask only the `[decide]` questions you can ask now, meaning those whose earlier decisions are settled. Skip any question whose answer depends on another open one. Give each a recommended answer, worded so that "yes" accepts it:
+3. **Ask in rounds.** Ask only the `[decide]` questions you can ask now, meaning those whose earlier decisions are settled. Skip any question whose answer depends on another open one. Show each on one concrete example, with the same named people across the round, in plain words:
 
    ```
-   Q1. <question, with the options>
-   Recommended: <your answer, and why in one line>
+   Q1. <the choice, in one plain sentence>
+   Example: <named people and records in one situation>
+   A. <option>: <what happens to them>   (recommended: <why, one line>)
+   B. <option>: <what happens to them>
    ```
+
+   "1 A, 2 B" answers a round, and "all as recommended" accepts it.
 
    Each answer changes what is open. Update the map, then ask the next round.
 4. **Challenge your own plan.** For each step ask: why do we need this, does it already exist, and could we do less? Remove what does not survive.

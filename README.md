@@ -55,6 +55,7 @@ All three hosts share `skills/` and `hooks/`. Only Claude Code's files are edite
 | `/onmywatch` | Entry point. Reads the task and picks the skills below that apply. | You or the agent |
 | `/just-tell-me` | Replies lead with the answer, number the steps, say where the work stands and end with one next step. No filler. | On in every session |
 | `/talk-is-cheap` | Senior-engineer lens on every code task: data structures and their invariants first, cost stated, simplest thing that holds, root-cause fixes. Adds an architecture note with a refactor shape when the structure around your change is wrong. Checks 13 quality areas and reports the top 3. | On in every session |
+| `/you-get-me` | Learns how you think and work from your corrections ("na, avoid Java") and keeps it in `~/.onmywatch/profile.md`, which loads in every session on every host. Behaviour only: a rule is saved only if it would hold word for word in any project, so nothing about a project's code, stack, design or people. `/you-get-me <rule>` saves a rule directly. | On in every session |
 | `/trust-me-bro` | A test must guard behaviour against a real bug, not mirror the code. Gates every new test, rejects tests that prove nothing, audits existing ones. | You or the agent |
 | `/lets-build-pyramids` | Architecture review before a feature is built: researches how others solved it, looks at it from six views, compares three real designs at today's size, 10x and 100x, and runs a pre-mortem. | You or the agent |
 | `/trust-issues` | First-principles redesign: separates facts from inherited choices and habits, then rebuilds the design from the facts. | You or the agent |
@@ -74,9 +75,11 @@ All three hosts share `skills/` and `hooks/`. Only Claude Code's files are edite
 
 ### Turning always-on skills off
 
-`just-tell-me` and `talk-is-cheap` start in every session. Subagents that write code get `talk-is-cheap` too, through Claude Code's `SubagentStart` hook; they report to the main agent, so they skip `just-tell-me`. Subagents that only search or read (Explore, web-fetch) get neither.
+`just-tell-me`, `talk-is-cheap` and `you-get-me` start in every session. Subagents that write code get `talk-is-cheap` too, through Claude Code's `SubagentStart` hook; they report to the main agent, so they skip the other two. Subagents that only search or read (Explore, web-fetch) get none.
 
-- For one session: say "stop just-tell-me" or "stop talk-is-cheap".
+Your profile lives outside the plugin, at `~/.onmywatch/profile.md` (or `$ONMYWATCH_PROFILE`), so updates never touch it. It is a plain Markdown file: read it, edit it, or delete a rule you disagree with.
+
+- For one session: say "stop just-tell-me", "stop talk-is-cheap" or "stop you-get-me".
 - For good: fork the repo and delete `hooks/`.
 
 ### show-me sheet
@@ -106,6 +109,7 @@ claude plugin eval . --tag talk-is-cheap trust-me-bro --runs 3 --scaffold --allo
 claude plugin eval . --tag trust-issues --runs 3 --scaffold --judge-model sonnet
 claude plugin eval . --tag next-time-faster --runs 3 --ablation none --judge-model sonnet
 claude plugin eval . --tag brooooo --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
+claude plugin eval . --tag you-get-me --runs 3 --allow-tools Write Edit --judge-model sonnet
 claude plugin eval . --tag fix-it-properly sharpen did-we-break-it finish-the-pr plan-the-big-one statechart show-me --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
 ```
 
@@ -121,7 +125,8 @@ Latest scores, 3 runs per case:
 | `just-tell-me` | Estimate for a feature, sized in agent time | 1.00 | 0.60 |
 | `just-tell-me` | Explain a bug: answer first, under 200 words | 0.89 | 0.83 |
 | `just-tell-me` | Unsafe command question, keeps the "no" | 1.00 | 1.00 |
-| `just-tell-me` | Vague "make it faster": one short question | 0.67 | 0.33 |
+| `just-tell-me` | Vague "make it faster": one short question | 1.00 | 0.33 |
+| `just-tell-me` | A decision to ask: named people, lettered options, plain words | 0.92 | n/a |
 | `just-tell-me` | Partial failure: no invented cause, gives the check | 1.00 | 1.00 |
 | `just-tell-me` | Third "still broken": stops and asks for evidence | 0.67 | n/a |
 | `just-tell-me` | "Thanks": no invented next step | 1.00 | n/a |
@@ -152,8 +157,12 @@ Latest scores, 3 runs per case:
 | `statechart` | A function with no states: says use a test | 1.00 | n/a |
 | `finish-the-pr` | No remote: says blocked, claims nothing | 0.87 | n/a |
 | `show-me` | Chat picture, 7 services become a page, flow reads its playbook; no Mermaid | 1.00 | n/a |
+| `walk-me-through` | Idle sign-out: follows the code in order, one real example through it (2 runs) | 0.94 | 0.63 |
+| `you-get-me` | "na, we avoid Java": saves a general rule, not the task | 1.00 | n/a |
+| `you-get-me` | A correction about the code: saves nothing | 1.00 | n/a |
+| `you-get-me` | "Our buttons are green, we use Tailwind": a project fact, kept out of the profile | 1.00 | n/a |
 
-`brooooo`, `finish-the-pr`, `show-me` and the second `statechart` case have no "without" score: each is a command you type, so it does not exist without the plugin. The `fix-it-properly`, `did-we-break-it`, `sharpen`, `plan-the-big-one`, `finish-the-pr`, `statechart` and `show-me` cases run without a shell, so they check honesty about proof, not the proof itself.
+`brooooo`, `finish-the-pr`, `show-me` and the second `statechart` case have no "without" score: each is a command you type, so it does not exist without the plugin. The `you-get-me` cases replay a conversation that already ran with the plugin, so both arms carry it. The eval sandbox denies writes outside the workspace, so they grade the rule the agent tried to save. The `fix-it-properly`, `did-we-break-it`, `sharpen`, `plan-the-big-one`, `finish-the-pr`, `statechart` and `show-me` cases run without a shell, so they check honesty about proof, not the proof itself.
 
 ## Adding a skill
 

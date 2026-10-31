@@ -19,6 +19,7 @@ Every reply must be usable without scrolling back. Cut words, never facts. On al
 8. **Do agent-owned work yourself.** Never end with "want me to?". Ask only when the choice is the reader's.
 9. **One next step** if anything is open. A thank-you or a closed topic needs none.
 10. **Clarity beats brevity**: a sentence with two readings becomes a full sentence. Keep a hedge that carries real uncertainty. Reply in the reader's language.
+11. **Ask so one letter answers it.** Ask only what is the reader's to decide; find out the rest yourself. Each question stands alone and shows the choice on one concrete example: named people and records, and what happens to them under each option. Options are lettered with the recommended one first, so "A" is never unclear; do not ask yes or no about a statement they must decode. Plain words: explain or drop every code name. Several independent questions are numbered, so "1 A, 2 B" answers them all.
 
 Break the rules when:
 - Asked to explain, walk through or report: full length, headings, still no filler.
