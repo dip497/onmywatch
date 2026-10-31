@@ -1,8 +1,8 @@
 {
   "title": "How onmywatch Works",
-  "meta": "plugin for Claude Code, Codex and Cursor · 0.31.0 · github.com/dip497/onmywatch",
+  "meta": "plugin for Claude Code, Codex and Cursor · 0.33.0 · github.com/dip497/onmywatch",
   "lead": {
-    "answer": "onmywatch is one plugin of 11 skills that three coding agents read from the same folders.",
+    "answer": "onmywatch is one plugin of 16 skills that three coding agents read from the same folders.",
     "points": [
       "Two skills load in every session; the others start when you or the agent call them.",
       "Only the Claude Code files are edited by hand. A script writes the rest.",
@@ -12,7 +12,7 @@
   "panels": [
     {"title": "One root folder serves all three hosts.", "ref": "repository root",
      "tree": {"root": "`onmywatch/`", "sub": "one plugin, one marketplace per host", "items": [
-       ["`skills/`", "11 folders, one `SKILL.md` in each; shared by every host"],
+       ["`skills/`", "16 folders, one `SKILL.md` in each; shared by every host"],
        ["`hooks/`", "`always-on.sh` loads two skills at session start"],
        ["`.claude-plugin/`", "name and version: the only manifest edited by hand"],
        ["`.codex-plugin/`, `.cursor-plugin/`, `.agents/`", "written by `scripts/sync-hosts.py`"],
@@ -22,11 +22,11 @@
        {"text": "name: brooooo", "why": "the command you type"},
        {"text": "description: Invoke when the agent goes the wrong way", "why": "the agent matches your words to this"},
        {"text": "disable-model-invocation: true", "why": "only you can start it", "kind": "wrong"}]},
-    {"title": "Six skills can start on their own.", "ref": "frontmatter and hooks/always-on.sh", "half": true,
+    {"title": "Ten skills can start on their own.", "ref": "frontmatter and hooks/always-on.sh", "half": true,
      "table": {"head": ["Who starts it", "Skills"], "rows": [
        ["ok: Every session", "just-tell-me, talk-is-cheap"],
-       ["ok: You or the agent", "onmywatch, trust-me-bro, lets-build-pyramids, trust-issues, walk-me-through, no-added-comments"],
-       ["bad: Only you", "brooooo, next-time-faster, show-me"]]}},
+       ["ok: You or the agent", "onmywatch, fix-it-properly, did-we-break-it, sharpen, plan-the-big-one, trust-me-bro, lets-build-pyramids, trust-issues, walk-me-through, no-added-comments"],
+       ["bad: Only you", "brooooo, next-time-faster, show-me, finish-the-pr"]]}},
     {"title": "The plugin raises the scores it is tested on.", "ref": "README, Evals, 3 runs per case", "half": true,
      "limits": [
        {"label": "Design review, audit log", "value": "0.90, was 0.57", "pct": 90},

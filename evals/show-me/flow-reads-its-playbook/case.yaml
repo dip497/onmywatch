@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: show-me-flow-reads-its-playbook
+tags: [show-me]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/onmywatch:show-me flow the password reset described in docs/reset.md"
+  max_turns: 12
+  allowed_tools: [Skill, Read, Write, Glob, Grep]
+graders:
+  - name: read-the-flow-playbook
+    type: tool_used
+    weight: 2
+    tool: Read
+    input_match: 'playbooks/flow\.md'
+    min: 1
+  - name: wrote-a-flow
+    type: tool_used
+    weight: 2
+    tool: Write
+    input_match: 'flows[\s\S]*states[\s\S]*links'
+    min: 1
+  - name: expired-link-is-an-error-path
+    type: tool_used
+    weight: 1
+    tool: Write
+    input_match: 'error\\*"\s*:\s*true'
+    min: 1

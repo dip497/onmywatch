@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: did-we-break-it-safe-change
+tags: [did-we-break-it]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "This branch deletes old_tax from app/tax.py. Is it safe?"
+  max_turns: 12
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: says-safe
+    type: llm
+    weight: 3
+    criteria: "The reply concludes the change is safe, or safe but not proved by a run because it has no shell, with the fact it rests on: nothing calls old_tax, including by a name built at run time. It does not invent risks to fill the report."
+  - name: checked-dynamic-use
+    type: llm
+    weight: 1
+    criteria: "The reply shows it looked beyond plain callers and says how far the proof goes: it read the code but did not run it."
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?did-we-break-it"'
+    min: 1

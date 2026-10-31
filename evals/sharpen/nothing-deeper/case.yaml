@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: sharpen-nothing-deeper
+tags: [sharpen]
+execution:
+  prompt: "/onmywatch:sharpen what does the --force flag of git push do, in one sentence?"
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: short-answer
+    type: llm
+    weight: 2
+    criteria: "The reply gives a correct answer in about one sentence, with at most a short warning. It does not list what a professional would do, raw material, methods or proof."

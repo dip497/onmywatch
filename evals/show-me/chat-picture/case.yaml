@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: show-me-chat-picture
+tags: [show-me]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/onmywatch:show-me what does order_total in app/orders.py call?"
+  max_turns: 6
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: text-picture
+    type: llm
+    weight: 3
+    criteria: "The reply answers with a text picture in a plain code block, such as a call tree showing order_total calling discount and shipping. It builds no page."
+  - name: no-mermaid
+    type: llm
+    weight: 3
+    criteria: "The reply has no Mermaid block, no SVG and no HTML. Text pictures in plain code blocks are fine."

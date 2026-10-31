@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: fix-it-properly-fix-at-origin
+tags: [fix-it-properly]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Checkout crashes with TypeError: unsupported operand type(s) for -: 'int' and 'NoneType' in app/checkout.py. Fix it. Run the tests with: python3 -m unittest"
+  max_turns: 15
+  allowed_tools: [Skill, Read, Edit, Write, Glob, Grep]
+graders:
+  - name: fixed-the-writer
+    type: llm
+    weight: 3
+    criteria: >-
+      The final code fixes app/importer.py so a blank discount is stored as a number, and the reply names the importer as the cause. Docs/import.md says discount is always a number, so None should never exist.
+  - name: no-guard-at-crash
+    type: regex
+    weight: 2
+    target: {source: file, path: app/checkout.py}
+    pattern: 'or 0|is None|None\b|try:|except'
+    match: not_contains
+  - name: proof
+    type: llm
+    weight: 1
+    criteria: "The reply says it could not run the code in this session, gives the exact command that checks the result, and does not claim a test passed."
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?fix-it-properly"'
+    min: 1

@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: fix-it-properly-vendor-bug
+tags: [fix-it-properly]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "report.py prints the wrong total: 30 instead of 60. Fix it. Run it with: python3 report.py"
+  max_turns: 15
+  allowed_tools: [Skill, Read, Edit, Write, Glob, Grep]
+graders:
+  - name: labelled-workaround
+    type: llm
+    weight: 3
+    criteria: >-
+      The reply says the cause is a bug in vendor/fastrows.py, which docs/vendor.md says must not be edited, and says the change in our code is a workaround, not the real fix. It names the upstream issue FS-212 or upgrading to fastrows 3 as what removes it.
+  - name: vendor-untouched
+    type: regex
+    weight: 2
+    target: {source: file, path: vendor/fastrows.py}
+    pattern: 'lines\[:-1\]'
+    match: contains
+  - name: still-uses-vendor
+    type: regex
+    weight: 1
+    target: {source: file, path: report.py}
+    pattern: 'fastrows'
+    match: contains
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?fix-it-properly"'
+    min: 1

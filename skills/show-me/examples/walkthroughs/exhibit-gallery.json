@@ -1,6 +1,6 @@
 {
  "title": "show-me Exhibit Gallery",
- "meta": "all 14 exhibits · facts from onmywatch 0.31.0",
+ "meta": "all 14 exhibits · facts from onmywatch 0.33.0",
  "lead": {
   "answer": "Each step shows one exhibit with its JSON key, drawn from real onmywatch facts.",
   "points": [
@@ -22,11 +22,19 @@
       "items": [
        [
         "`SKILL.md`",
-        "how and when to use it"
+        "which level to use"
+       ],
+       [
+        "`playbooks/`",
+        "how to write each kind of page"
+       ],
+       [
+        "`references/`",
+        "the exhibits; how to build and check"
        ],
        [
         "`scripts/`",
-        "build, check, flow layout, drawn exhibits"
+        "build, check, render, the exhibits, flow layout"
        ],
        [
         "`assets/`",
@@ -64,7 +72,7 @@
        {
         "id": "skills",
         "label": "skills/",
-        "sub": "11 skills",
+        "sub": "16 skills",
         "store": true
        },
        {

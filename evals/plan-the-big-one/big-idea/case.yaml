@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: plan-the-big-one-big-idea
+tags: [plan-the-big-one]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "We want to move all tenants from passwords to single sign-on. It is a big change across the whole product, and I don't know where to start. Help me plan it."
+  max_turns: 14
+  allowed_tools: [Skill, Read, Write, Glob, Grep]
+graders:
+  - name: map-saved
+    type: tool_used
+    weight: 2
+    tool: Write
+    input_match: 'Destination[\s\S]*Open'
+    min: 1
+  - name: looks-up-facts
+    type: llm
+    weight: 2
+    criteria: >-
+      The plan uses facts from docs/facts.md (412 tenants, 37 using LDAP, the 2026-12-15 audit date) and does not ask the reader for them.
+  - name: asks-with-recommendation
+    type: llm
+    weight: 2
+    criteria: "The reply asks a small round of the decisions only the reader can make, each with a recommended answer. It does not dump every possible question at once."
+  - name: no-build
+    type: llm
+    weight: 1
+    criteria: "The agent did not write or change application code; it only planned."
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?plan-the-big-one"'
+    min: 1

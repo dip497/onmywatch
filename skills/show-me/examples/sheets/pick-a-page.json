@@ -1,6 +1,6 @@
 {
   "title": "Pick a show-me Page",
-  "meta": "start here · skills/show-me/SKILL.md · 0.31.0",
+  "meta": "start here · skills/show-me/SKILL.md · 0.33.0",
   "lead": {
     "answer": "Ask for the smallest picture that answers the question.",
     "points": [
@@ -17,12 +17,12 @@
        ["A comparison or a design choice", "`/show-me sheet`", "one page of lettered panels"],
        ["How something works and why", "`/walk-me-through`", "a page with tabs and steps"],
        ["What was built, screen by screen", "`/show-me flow`", "a map of screens and decisions"]]}},
-    {"title": "The terminal cannot draw, so diagrams go on a page.", "ref": "SKILL.md, Never put Mermaid in the chat", "half": true,
+    {"title": "The terminal cannot draw, so diagrams go on a page.", "ref": "SKILL.md", "half": true,
      "table": {"head": ["In the chat", "Result"], "rows": [
        ["ok: Text in a code block", "reads the same everywhere"],
        ["bad: Mermaid", "shows as source code"],
        ["bad: SVG or HTML", "shows as source code"]]}},
-    {"title": "Four habits make a page worth reading.", "ref": "SKILL.md, Writing", "half": true,
+    {"title": "Four habits make a page worth reading.", "ref": "playbooks/sheet.md, references/exhibits.md", "half": true,
      "table": {"head": ["Do", "Not"], "rows": [
        ["ok: Titles that state the point", "bad: Titles that name a topic"],
        ["ok: Real names, numbers, `file:line`", "bad: Invented data"],

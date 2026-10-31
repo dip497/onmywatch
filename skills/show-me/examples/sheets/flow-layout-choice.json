@@ -19,10 +19,10 @@
     {"title": "The builder lays out a flow in four steps.", "ref": "scripts/flow.py, scripts/graph_layout.py",
      "diagram": {"nodes": [
        {"id": "spec", "label": "flows JSON", "sub": "states and links", "col": 0, "row": 0, "store": true},
-       {"id": "graph", "label": "read_graph", "sub": "flow.py:78", "col": 1, "row": 0},
+       {"id": "graph", "label": "read_graph", "sub": "flow.py:111", "col": 1, "row": 0},
        {"id": "loops", "label": "find_returns", "sub": "graph_layout.py:10", "col": 2, "row": 0},
        {"id": "place", "label": "columns", "sub": "graph_layout.py:36", "col": 2, "row": 1},
-       {"id": "route", "label": "route", "sub": "flow.py:130", "col": 1, "row": 1}],
+       {"id": "route", "label": "route", "sub": "flow.py:163", "col": 1, "row": 1}],
       "edges": [
        {"from": "spec", "to": "graph", "label": "checks labels"},
        {"from": "graph", "to": "loops", "label": "depth-first"},

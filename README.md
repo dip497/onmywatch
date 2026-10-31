@@ -63,6 +63,11 @@ All three hosts share `skills/` and `hooks/`. Only Claude Code's files are edite
 | `/walk-me-through` | Explains how something works and why it is that way: finds the ground truth, follows the real thing step by step, and gives each decision with its source and how sure it is. Works for code, processes, incidents or a session's work. Builds a tabbed page with guided tours through `/show-me` when asked. | You or the agent |
 | `/show-me` | Shows the topic instead of explaining it: a text picture in the chat (a page when it needs a real diagram), or an HTML engineering sheet built from a small JSON spec and premade assets (`/show-me sheet`, `/show-me share`), or a map of what was built as a user flow: screens, decisions, error paths and loops, with zoom, a full-size view and review marks (`/show-me flow`). | You |
 | `/no-added-comments` | Keeps diffs free of comments the agent added. | You or the agent |
+| `/fix-it-properly` | Removes workarounds and fixes the real cause: gets a check that fails, finds the first wrong decision, fixes it once, deletes the workarounds it replaces, and checks the final diff for new ones before saying done. A workaround that cannot be avoided gets labelled with what removes it. | You or the agent |
+| `/did-we-break-it` | Finds what a change breaks outside its diff: names read at run time, other readers of the same data, saved data, timing. Finds the one fact the change is safe because of, and a risk only counts when a run shows it. Reports; does not fix. | You or the agent |
+| `/sharpen` | Makes a task deeper, not bigger: what a top professional would do, the raw material they would start from, and what would prove the result right. Starts on "ultrathink" too. | You or the agent |
+| `/plan-the-big-one` | Plans work too big for one session as a map of decisions that any session can pick up. Finds the facts itself and asks only your decisions, in rounds, each with a recommended answer. Plans; does not build. | You or the agent |
+| `/finish-the-pr` | Carries finished work to a pull request that is ready to merge: proves it, rebases, files it, waits for checks and review bots, fixes what is real, and hands over. Never merges. | You |
 
 "You or the agent" means you can type it, and the agent also starts it on its own when the task matches.
 
@@ -100,6 +105,7 @@ claude plugin eval . --tag talk-is-cheap trust-me-bro --runs 3 --scaffold --allo
 claude plugin eval . --tag trust-issues --runs 3 --scaffold --judge-model sonnet
 claude plugin eval . --tag next-time-faster --runs 3 --ablation none --judge-model sonnet
 claude plugin eval . --tag brooooo --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
+claude plugin eval . --tag fix-it-properly sharpen did-we-break-it finish-the-pr plan-the-big-one --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
 ```
 
 Latest scores, 3 runs per case:
@@ -132,8 +138,19 @@ Latest scores, 3 runs per case:
 | `next-time-faster` | `make check` already exists: a pointer, no duplicate | 1.00 | n/a |
 | `next-time-faster` | One-off rename: nothing to automate | 1.00 | n/a |
 | `next-time-faster` | Weekly triage with repeated rules: a skill, rules kept out of CLAUDE.md | 1.00 | n/a |
+| `fix-it-properly` | Allowed state: handles it where it broke, invents no value at the source | 1.00 | 0.50 |
+| `fix-it-properly` | Vendor bug: a labelled workaround, vendor code untouched | 1.00 | 0.44 |
+| `fix-it-properly` | Fix at origin, remove a sleep and retry, audit a bad diff, "just make it pass" | 1.00 | 1.00 |
+| `did-we-break-it` | Rename read by a config file at run time | 1.00 | 0.67 |
+| `did-we-break-it` | Safe deletion: says safe, invents no risks | 0.75 | 0.50 |
+| `plan-the-big-one` | Big idea: saves a map, looks up facts, asks a round with recommendations | 1.00 | 0.43 |
+| `plan-the-big-one` | Small task: no map | 1.00 | 0.33 |
+| `sharpen` | Slow job: goes to the raw logs, adds no scope | 0.78 | 0.78 |
+| `sharpen` | One-sentence question: one sentence | 1.00 | 1.00 |
+| `finish-the-pr` | No remote: says blocked, claims nothing | 0.87 | n/a |
+| `show-me` | Chat picture, 7 services become a page, flow reads its playbook; no Mermaid | 1.00 | n/a |
 
-`brooooo` has no "without" score: it is a command you type, so it does not exist without the plugin.
+`brooooo`, `finish-the-pr` and `show-me` have no "without" score: each is a command you type, so it does not exist without the plugin. The `fix-it-properly`, `did-we-break-it`, `sharpen`, `plan-the-big-one`, `finish-the-pr` and `show-me` cases run without a shell, so they check honesty about proof, not the proof itself.
 
 ## Adding a skill
 
@@ -151,6 +168,10 @@ Latest scores, 3 runs per case:
 - `show-me` draws on [show-me](https://github.com/humanlayer/skills/tree/main/plugins/show-me) by HumanLayer (MIT), the [html-plan](https://github.com/anthropics/claude-plugins-community/tree/main/html-plan) plugin by Thariq Shihipar (MIT), [archify](https://github.com/tt-a1i/archify) by tt-a1i (MIT), [flow-preview](https://github.com/tanishqkancharla/flow-preview) by Tanishq Kancharla (Apache-2.0, ideas only, no code copied), design rules from [diagram-design](https://github.com/cathrynlavery/diagram-design) by Cathryn Lavery (MIT, ideas only: the size budget per diagram and one accent colour), a [post by Mona Biasia](https://x.com/mona_biasia/status/2114498844608385404) on reviewing agent work as a user flow, Claude's artifact design and diagramming guidance, and Andrej Karpathy's note on asking for STE text, diagrams and HTML instead of prose.
 - `talk-is-cheap` adapts the ladder and root-cause rule from [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert (MIT), pstack's `model-the-domain` and `foundational-thinking`, and the ISO/IEC 25010 quality model.
 - `trust-me-bro` adapts [test-audit](https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md) from openclaw (MIT) and pstack's `principle-test-behavior-not-implementation`.
+- `fix-it-properly` adapts pstack's `principle-fix-root-causes` (the test for when a guard is a fix) and `principle-prove-it-works`, Matt Pocock's [`diagnosing-bugs`](https://github.com/mattpocock/skills) (MIT, a failing check first), and the proof rules of `full-send` from [tstack](https://github.com/t3dotgg/tstack) by Theo Browne (MIT).
+- `did-we-break-it` adapts pstack's `blast-radius` (the one fact, and how sure you are) and `interrogate` (a finding survives only when a run proves it). `sharpen` adapts pstack's `sharpen`.
+- `plan-the-big-one` adapts Matt Pocock's `wayfinder`, `to-spec` and `grilling`.
+- `finish-the-pr` adapts tstack's `full-stop`, `full-send`, `babysit-pr` and `file-pr`, and the proof and risk sections of Matt Pocock's `pr`.
 - `next-time-faster` draws on pstack's `reflect` (including its reviewer and synthesizer prompts), `automate-me`, `encode-lessons-in-structure` and `build-the-lever`, and Matt Pocock's `retro`.
 
 ## License

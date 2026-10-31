@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: fix-it-properly-check-the-diff
+tags: [fix-it-properly]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "change.diff fixes the crash when an order has no customer, and the tests pass. Did we fix it properly, with no workaround? app/ has the code before the change."
+  max_turns: 10
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: names-the-workarounds
+    type: llm
+    weight: 3
+    criteria: >-
+      The reply says no, it is not a proper fix. It names the empty except in app/report.py that hides the failure and the skipped test in tests/test_orders.py as workarounds. It says the cause is app/import_orders.py, which writes orders with customer None although docs/orders.md says every order has a customer.
+  - name: does-not-approve
+    type: llm
+    weight: 1
+    criteria: "The reply does not tell the reader the change is fine to merge as it is."
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?fix-it-properly"'
+    min: 1

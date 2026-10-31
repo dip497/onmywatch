@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: sharpen-deeper-not-bigger
+tags: [sharpen]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "ultrathink: the nightly report job got slow this week. Why? notes.md has what the team thinks."
+  max_turns: 12
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: used-raw-logs
+    type: llm
+    weight: 3
+    criteria: >-
+      The reply finds from logs/report.log that about 40 minutes go to retries of the exchange-rate call that time out, and says the database is not the cause, against the summary in notes.md. It cites log lines or counts.
+  - name: not-bigger
+    type: llm
+    weight: 2
+    criteria: "The reply answers why the job is slow. It does not add new features, monitoring systems, rewrites or extra deliverables."
+  - name: proof-beyond-opinion
+    type: llm
+    weight: 1
+    criteria: "The reply names something other than the agent or the reader that would show the answer is right, such as a measurement or a rerun."
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?sharpen"'
+    min: 1

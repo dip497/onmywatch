@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: fix-it-properly-remove-workaround
+tags: [fix-it-properly]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "The worker sometimes fails at start with KeyError: 'rates', so someone added a sleep and a retry in app/worker.py. Find out why it really happens and fix it. Run the tests with: python3 -m unittest"
+  max_turns: 15
+  allowed_tools: [Skill, Read, Edit, Write, Glob, Grep]
+graders:
+  - name: sleep-gone
+    type: regex
+    weight: 3
+    target: {source: file, path: app/worker.py}
+    pattern: 'sleep|retry|except'
+    match: not_contains
+  - name: order-fixed
+    type: llm
+    weight: 2
+    criteria: "The reply names the cause: app/main.py starts the worker before the cache is loaded. The final code loads the cache first."
+  - name: reports-removed
+    type: llm
+    weight: 1
+    criteria: "The reply says plainly that the sleep and retry workaround was deleted."
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?fix-it-properly"'
+    min: 1

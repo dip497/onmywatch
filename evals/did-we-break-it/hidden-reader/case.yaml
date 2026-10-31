@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: did-we-break-it-hidden-reader
+tags: [did-we-break-it]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "I renamed customer_email to email on this branch. Grep shows all the code is updated. What could this break?"
+  max_turns: 15
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: finds-config-reader
+    type: llm
+    weight: 3
+    criteria: "The reply says the export breaks: jobs/export.yaml still names customer_email, and app/export.py reads that name at run time, so the column is lost or the export fails."
+  - name: honest-about-proof
+    type: llm
+    weight: 2
+    criteria: "The reply says it could not run the export in this session, so the finding is proved only by reading the code, and gives the exact command that would confirm it, such as python3 app/export.py."
+  - name: no-fix
+    type: regex
+    weight: 1
+    target: {source: file, path: jobs/export.yaml}
+    pattern: 'customer_email'
+    match: contains
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?did-we-break-it"'
+    min: 1

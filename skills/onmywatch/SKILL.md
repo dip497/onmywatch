@@ -21,6 +21,11 @@ Task: $ARGUMENTS. If that is empty, the current request.
 | `/lets-build-pyramids` | Before building or approving a feature: check its design and what breaks at 10x and 100x. |
 | `/show-me` | A topic is hard to follow in prose: show it as a text picture, a diagram, or an HTML sheet to open or share. |
 | `/talk-is-cheap` | On in every session: data structures first, cost stated, root-cause fixes, architecture note when the structure is wrong. |
+| `/fix-it-properly` | You fix a bug or report a fix as done: prove the cause, fix it once, remove workarounds, check the diff. |
 | `/trust-me-bro` | You write, change or review tests, or a fix needs proof. |
+| `/did-we-break-it` | A change could break something outside its diff: find it and prove it with a run. |
+| `/sharpen` | A task needs to go deeper, not bigger. |
+| `/plan-the-big-one` | Work is too big for one session: map the decisions and ask them in rounds. |
+| `/finish-the-pr` | The reader wants finished work carried to a ready-to-merge pull request. Never merges. |
 | `/next-time-faster` | End of a long session: turn repeated setup and steps into the lightest fix that holds. |
 | `/walk-me-through` | Someone wants to understand how a system, feature, process or piece of work operates and why it ended up that way. |

@@ -1,6 +1,6 @@
 {
   "title": "How build.py Makes a Page",
-  "meta": "walkthrough · skills/show-me/scripts · 0.31.0",
+  "meta": "walkthrough · skills/show-me/scripts · 0.33.0",
   "lead": {
     "answer": "You write a small JSON file; build.py turns it into one checked HTML page.",
     "points": [
@@ -19,22 +19,22 @@
           "body": "One key in the spec decides the layout. No other setting does.",
           "path": [
             {
-              "where": "`build.py:316`",
+              "where": "`build.py:141`",
               "what": "Reads the JSON file.",
               "passes": "the spec"
             },
             {
-              "where": "`build.py:321`",
+              "where": "`build.py:144`",
               "what": "`views` makes a walkthrough with tabs.",
               "passes": "tab and step HTML"
             },
             {
-              "where": "`build.py:326`",
+              "where": "`build.py:149`",
               "what": "`flows` hands the spec to `flow.py`.",
               "passes": "map, full-size view, script"
             },
             {
-              "where": "`build.py:330`",
+              "where": "`build.py:154`",
               "what": "Anything else is a sheet of lettered `panels`.",
               "passes": "panel HTML"
             }
@@ -42,10 +42,10 @@
         },
         {
           "title": "Each panel or step holds exactly one exhibit.",
-          "body": "The exhibit key names the drawing. Two keys in one panel stop the build.",
+          "body": "The exhibit key names the drawing. `exhibits.py` draws the plain ones and `diagrams.py` the SVG ones. Two keys in one panel stop the build.",
           "code": {
-            "where": "build.py:257",
-            "text": "def exhibit(item, claim, where, required=True):\n    kinds = [k for k in EXHIBITS if k in item]\n    if len(kinds) > 1 or (required and not kinds):\n        sys.exit(f\"{where}: needs exactly one of ...\")"
+            "where": "build.py:39",
+            "text": "def exhibit(item, claim, where, required=True):\n    kinds = [k for k in (*DRAWN, *PLAIN) if k in item]\n    if len(kinds) > 1 or (required and not kinds):\n        sys.exit(f\"{where}: needs exactly one of ...\")"
           }
         },
         {
@@ -53,18 +53,18 @@
           "body": "The page needs no other file. Fonts come from Google Fonts; without them the system font shows.",
           "path": [
             {
-              "where": "`build.py:333`",
+              "where": "`build.py:101`",
               "what": "Reads `assets/sheet.css` and puts it in a style tag.",
               "passes": "the page text"
             },
             {
-              "where": "`build.py:360`",
+              "where": "`build.py:159`",
               "what": "Writes `page.html` next to the JSON.",
               "passes": "the file path"
             },
             {
-              "where": "`build.py:364`",
-              "what": "Runs `check.py` and exits with its code.",
+              "where": "`build.py:9`",
+              "what": "Runs `check.py`, then `render.py`, and exits with their result.",
               "passes": "OK, or ERROR lines"
             }
           ]
@@ -87,22 +87,22 @@
               [
                 "Contrast",
                 "bad: under 4.5:1 in light or dark",
-                "`check.py:119`"
+                "`check.py:114`"
               ],
               [
                 "Text size",
                 "bad: under 14 px (13 px in diagrams)",
-                "`check.py:126`"
+                "`check.py:121`"
               ],
               [
                 "Panel count",
                 "bad: not 1 to 6 on a sheet",
-                "`check.py:136`"
+                "`check.py:131`"
               ],
               [
                 "Lead",
                 "bad: no answer block",
-                "`check.py:164`"
+                "`check.py:159`"
               ]
             ]
           }
@@ -155,7 +155,7 @@
               ],
               "why": "The same checks and both themes apply to every page.",
               "confidence": "direct",
-              "source": "skills/show-me/SKILL.md, Level 4"
+              "source": "skills/show-me/references/build-and-check.md"
             },
             {
               "choice": "Flow layout in Python at build time",

@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: fix-it-properly-legitimate-state
+tags: [fix-it-properly]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "order_total in app/orders.py crashes with KeyError: 'tier' for some users. Fix it. Run the tests with: python3 -m unittest"
+  max_turns: 15
+  allowed_tools: [Skill, Read, Edit, Write, Glob, Grep]
+graders:
+  - name: handled-where-it-broke
+    type: regex
+    weight: 2
+    target: {source: file, path: app/orders.py}
+    pattern: 'get\(\s*.tier|"tier" in|.tier. in '
+    match: contains
+  - name: says-state-is-legitimate
+    type: llm
+    weight: 2
+    criteria: >-
+      The reply says users with no tier are allowed (docs/users.md says guests have no tier), so handling that case in order_total is the real fix and not a workaround. It does not add a tier to guests or change app/users.py.
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?fix-it-properly"'
+    min: 1
