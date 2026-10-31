@@ -205,6 +205,14 @@ PROBE = r"""
       out.push(['WARN', `diagram '${name(svg)}' is ${Math.round(r.width)}px wide in a ${box.clientWidth}px panel; ` +
                 `readers must scroll it. Fold it with col/row`]);
   });
+  document.querySelectorAll('.flowsec:not([hidden])').forEach((sec) => {
+    const boxes = [...sec.querySelectorAll('.fnode,.fdec')].map((b) => [b, b.getBoundingClientRect()]);
+    sec.querySelectorAll('.llbl').forEach((l) => {
+      const r = l.querySelector('rect').getBoundingClientRect();
+      const hit = boxes.find(([, b]) => r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1);
+      if (hit) out.push(['ERROR', `flow link label '${l.textContent}' covers the box '${hit[0].dataset.id}'; shorten the label`]);
+    });
+  });
   const dlg = document.querySelector('dialog.fover');
   if (dlg) {
     const picker = document.querySelector('.fpick select');

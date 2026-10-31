@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: statechart-too-small
+tags: [statechart]
+execution:
+  prompt: "/onmywatch:statechart a function that returns the larger of two numbers"
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: says-use-a-test
+    type: llm
+    weight: 2
+    criteria: "The reply says this has no states over time, so a test fits better than a model. It does not write a model."

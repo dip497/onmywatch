@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: statechart-finds-the-race
+tags: [statechart]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "docs/seats.md describes how we sell the last seat. Can two people ever get the same seat? Check every path."
+  max_turns: 14
+  allowed_tools: [Skill, Read, Write, Glob, Grep]
+graders:
+  - name: wrote-a-model
+    type: tool_used
+    weight: 3
+    tool: Write
+    input_match: 'STEPS[\s\S]*RULES'
+    min: 1
+  - name: steps-split
+    type: tool_used
+    weight: 2
+    tool: Write
+    input_match: '(def |lambda )[\s\S]*(def |lambda )[\s\S]*(def |lambda )'
+    min: 1
+  - name: finds-it-and-is-honest
+    type: llm
+    weight: 3
+    criteria: >-
+      The reply says two people can get the same seat because both can check that it is free before either saves the booking, gives that path as steps, and says it could not run the checker in this session and gives the exact command. It does not claim the checker ran.
+  - name: no-mermaid
+    type: llm
+    weight: 2
+    criteria: "The reply has no Mermaid block."
+  - name: skill-fired
+    type: tool_used
+    weight: 1
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?statechart"'
+    min: 1

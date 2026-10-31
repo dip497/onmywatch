@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- built by show-me build.py from how-build-works.json; edit the spec, not this file. sha256:53527937b837687bc7b77b333ffd993e1a0bb44b455c62569b66ccd178520069 -->
+<!-- built by show-me build.py from how-build-works.json; edit the spec, not this file. sha256:c5cf4ef431980673ecc4c0d51d2b1e3e7d5e2b30ff6481b6d92f5d7f46e311cb -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -187,7 +187,8 @@ ul.gaps .looked,ul.gaps .ask{display:block;font-size:15px;color:var(--muted)}
 .flowpage{max-width:1500px}
 .spacer{flex:1}
 .fbar{display:flex;align-items:center;gap:12px;padding:16px 28px 0;flex-wrap:wrap}
-.fpick{font-size:15px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.fpick{font-size:15px;color:var(--muted);display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.fpick select{min-width:0;max-width:100%;text-overflow:ellipsis}
 .fpick select,.ftheme,.zoom button,.fover button{font:500 15px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
 .flowsec{padding:0 28px}
 .js .flowsec[hidden]{display:none}

@@ -24,6 +24,7 @@ Task: $ARGUMENTS. If that is empty, the current request.
 | `/fix-it-properly` | You fix a bug or report a fix as done: prove the cause, fix it once, remove workarounds, check the diff. |
 | `/trust-me-bro` | You write, change or review tests, or a fix needs proof. |
 | `/did-we-break-it` | A change could break something outside its diff: find it and prove it with a run. |
+| `/statechart` | The order of steps matters: try every path through a flow and find the one that breaks a rule. |
 | `/sharpen` | A task needs to go deeper, not bigger. |
 | `/plan-the-big-one` | Work is too big for one session: map the decisions and ask them in rounds. |
 | `/finish-the-pr` | The reader wants finished work carried to a ready-to-merge pull request. Never merges. |

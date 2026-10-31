@@ -19,6 +19,7 @@ GAP_X, GAP_Y, HEAD, PAD = 170, 36, 46, 6
 LANE_STEP, PORT_STEP = 22, 22
 DECISION_W, DECISION_H = 180, 72
 UNTANGLE_PASSES = 4
+LABEL_MARGIN = 30
 FRAMES = {"phone": (130, 260), "browser": (230, 170), "none": (230, 170)}
 
 
@@ -130,13 +131,19 @@ def read_graph(f):
     return states, by_id, links, start
 
 
+def label_width(text):
+    return len(text) * 7.6 + 14
+
+
 def layout(by_id, links, back, visit, size):
     pinned = {v: {k: by_id[v][k] for k in ("col", "row") if k in by_id[v]} for v in visit}
     col, cols, parents = columns(visit, links, back, pinned)
     xs, x = {}, 40
     for c, members in cols.items():
         xs[c] = x
-        x += max(size(v)[0] for v in members) + GAP_X
+        crossing = [ln["label"] for ln in links if col[ln["from"]] == c and col[ln["to"]] > c]
+        widest = max((label_width(t) for t in crossing), default=0)
+        x += max(size(v)[0] for v in members) + max(GAP_X, widest + 2 * LABEL_MARGIN)
     box = {}
     for c, members in cols.items():
         bottom = 40
@@ -265,7 +272,7 @@ def untangle(by_id, links, back, visit, size, fid):
 
 def label_spot(pts, text):
     """Centre of the longest horizontal piece; a return labels its lane."""
-    w = len(text) * 7.6 + 14
+    w = label_width(text)
     horiz = [(p, q) for p, q in zip(pts, pts[1:]) if p[1] == q[1]]
     (x1, y), (x2, _) = max(horiz, key=lambda s: abs(s[0][0] - s[1][0]))
     return (x1 + x2) / 2 - w / 2, y - 10, w
