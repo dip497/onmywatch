@@ -74,7 +74,7 @@ All three hosts share `skills/` and `hooks/`. Only Claude Code's files are edite
 
 ### Turning always-on skills off
 
-`just-tell-me` and `talk-is-cheap` start in every session.
+`just-tell-me` and `talk-is-cheap` start in every session. Subagents that write code get `talk-is-cheap` too, through Claude Code's `SubagentStart` hook; they report to the main agent, so they skip `just-tell-me`. Subagents that only search or read (Explore, web-fetch) get neither.
 
 - For one session: say "stop just-tell-me" or "stop talk-is-cheap".
 - For good: fork the repo and delete `hooks/`.
