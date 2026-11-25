@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="onmywatch: a meerkat standing guard">
+  <title>onmywatch</title>
+  <defs><clipPath id="tile"><rect x="8" y="8" width="240" height="240" rx="56"/></clipPath></defs>
+  <g clip-path="url(#tile)">
+    <rect x="8" y="8" width="240" height="240" fill="#3a3a3a"/>
+    <path d="M8 236 Q128 204 248 236 V248 H8 Z" fill="#6b6a67"/>
+    <path d="M154 198 C178 206 194 214 206 226" fill="none" stroke="#ececea" stroke-width="11" stroke-linecap="round"/>
+    <path d="M112 96 C103 112 99 127 99 141 C93 170 92 196 98 216 H158 C164 196 163 170 157 141 C157 127 153 112 144 96 Z" fill="#ececea"/>
+    <path d="M120 160 C116 180 117 200 122 214 H134 C139 200 140 180 136 160 Z" fill="#cfcecb"/>
+    <path d="M107 118 C104 130 108 140 117 144 M149 118 C152 130 148 140 139 144" fill="none" stroke="#3a3a3a" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="119" cy="146" rx="5" ry="3.5" fill="#3a3a3a"/>
+    <ellipse cx="137" cy="146" rx="5" ry="3.5" fill="#3a3a3a"/>
+    <ellipse cx="111" cy="217" rx="13" ry="5" fill="#ececea"/>
+    <ellipse cx="145" cy="217" rx="13" ry="5" fill="#ececea"/>
+    <circle cx="99" cy="60" r="8" fill="#ececea"/>
+    <circle cx="157" cy="60" r="8" fill="#ececea"/>
+    <circle cx="99" cy="60" r="3.5" fill="#3a3a3a"/>
+    <circle cx="157" cy="60" r="3.5" fill="#3a3a3a"/>
+    <path d="M98 64 C98 45 112 38 128 38 C144 38 158 45 158 64 C158 80 141 98 128 103 C115 98 98 80 98 64 Z" fill="#ececea"/>
+    <ellipse cx="115" cy="66" rx="9" ry="6.5" transform="rotate(-8 115 66)" fill="#3a3a3a"/>
+    <ellipse cx="141" cy="66" rx="9" ry="6.5" transform="rotate(8 141 66)" fill="#3a3a3a"/>
+    <circle cx="119" cy="65" r="2.6" fill="#ececea"/>
+    <circle cx="145" cy="65" r="2.6" fill="#ececea"/>
+    <ellipse cx="128" cy="97" rx="5.5" ry="3.8" fill="#3a3a3a"/>
+  </g>
+</svg>

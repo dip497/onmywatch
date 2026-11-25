@@ -1,8 +1,10 @@
+<p align="center"><img src="assets/icon.svg" width="160" alt="A meerkat standing guard"></p>
+
 # onmywatch
 
 A small stack of skills for Claude Code that makes coding agents answer straight, think before they build, and own their mistakes.
 
-"Not on my watch": nothing half-designed, unverified or buried in filler gets past.
+"Not on my watch": nothing half-designed, unverified or buried in filler gets past. Like a meerkat sentry, it stands guard while your agents do the work.
 
 ## Install
 
