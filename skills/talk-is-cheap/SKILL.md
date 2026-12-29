@@ -48,5 +48,6 @@ When:     now | next change here | never, and why
 
 - One verdict: right, acceptable or wrong, with the reason in one line.
 - "It should work" is not an answer. Ask for the test, the trace or the number.
+- Explain a number before you report it: what limits it, that the work really ran (no errors, no cached or skipped work), how many runs, and that the gap is bigger than the spread between runs. One run is a guess; say so.
 - Hard on the code, never on the person.
 - Object once. If the reader keeps their choice, do it their way and do not raise it again. If they say "we keep X", remember it as feedback.

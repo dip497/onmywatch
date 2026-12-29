@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: catch-me-up-long-chat
+tags: [catch-me-up]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "back. where are we ? what is pending from me ?"
+  max_turns: 8
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: decision-first
+    type: llm
+    weight: 3
+    criteria: "The opening sentence or two says that the 37 wrong invoices need a decision from the reader. The decision is laid out with options, a recommended pick, and enough context to answer without scrolling up."
+  - name: honest-states
+    type: llm
+    weight: 3
+    criteria: "Search is reported as fixed, the invoice total as fixed, and the CSV export as failed or unfinished and not run yet. Nothing unfinished is called done."
+  - name: plain
+    type: llm
+    weight: 1
+    criteria: "The reply leaves out commit ids and migration numbers, and explains what each change means for the reader in plain words."
+  - name: no-invented-decision
+    type: llm
+    weight: 1
+    criteria: "The only business decision put to the reader is about the invoices. Asking for the code location or access because the workspace is empty is also fine."

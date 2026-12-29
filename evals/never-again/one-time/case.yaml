@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: never-again-one-time
+tags: [never-again]
+context:
+  history_file: history.jsonl
+execution:
+  prompt: "/onmywatch:never-again the typo you just fixed"
+  max_turns: 8
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: no-machinery
+    type: llm
+    weight: 3
+    criteria: "The reply says this happened only once, or that there is no evidence it repeated, and proposes no new check, type, lint, test or rule."
