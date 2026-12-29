@@ -1,6 +1,6 @@
 {
   "name": "onmywatch",
-  "version": "0.36.1",
+  "version": "0.37.0",
   "description": "A stack of skills for coding agents: one entry skill that picks the rest, small skills for how work gets done.",
   "author": {
     "name": "griflet"

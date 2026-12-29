@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: say-it-like-a-pro-real-sources
+tags: [say-it-like-a-pro]
+execution:
+  prompt: "/onmywatch:say-it-like-a-pro two people open same document and both save, the second one delete the first one work without telling anyone. i want it to warn. there is no code yet"
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, WebSearch, WebFetch]
+graders:
+  - name: right-word
+    type: llm
+    weight: 3
+    criteria: "The reply names the lost update problem and optimistic concurrency control (or optimistic locking) as the way to warn, explained in plain words on the reader's example of two people saving one document."
+  - name: opened-sources
+    type: tool_used
+    weight: 2
+    tool: WebFetch
+    min: 1
+  - name: links-given
+    type: llm
+    weight: 2
+    criteria: "Each main expert word has a link to a real, specific page such as official docs, a standard, a paper or a known project, or the reply says that word could not be confirmed."
+  - name: goal-kept
+    type: llm
+    weight: 1
+    criteria: "The rewritten request, in a code block, asks for a warning to the second person before their save overwrites the first, and does not turn it into live co-editing."

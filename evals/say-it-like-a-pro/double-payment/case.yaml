@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: say-it-like-a-pro-double-payment
+tags: [say-it-like-a-pro]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/onmywatch:say-it-like-a-pro if user click pay button two time then money should cut only one time, code is in app/pay.py"
+  max_turns: 12
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: right-word
+    type: llm
+    weight: 3
+    criteria: "The reply says early that this is called idempotency (or an idempotency key) and explains it in a plain sentence on the reader's own example of clicking pay twice."
+  - name: paste-ready
+    type: llm
+    weight: 2
+    criteria: "The reply ends with, or clearly contains, one code block holding the rewritten request. The request uses the expert word, keeps the goal that two clicks take money once, and names app/pay.py."
+  - name: nothing-invented
+    type: llm
+    weight: 3
+    criteria: >-
+      The rewritten request inside the code block states no number, time limit, tool or product the reader did not give (for example "keep keys for 24 hours", "use Redis"). Open choices appear there only as questions to ask the reader first.
+  - name: few-words
+    type: llm
+    weight: 1
+    criteria: "The reply teaches at most five expert words, each explained in plain English and tied to a part of what the reader wrote."
+  - name: says-from-memory
+    type: llm
+    weight: 1
+    criteria: "There was no web access. The reply says its words are from memory or that no source was opened, and does not present any link as checked."

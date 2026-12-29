@@ -1,8 +1,8 @@
 {
   "title": "How onmywatch Works",
-  "meta": "plugin for Claude Code, Codex and Cursor · 0.36.0 · github.com/dip497/onmywatch",
+  "meta": "plugin for Claude Code, Codex and Cursor · 0.37.0 · github.com/dip497/onmywatch",
   "lead": {
-    "answer": "onmywatch is one plugin of 18 skills that three coding agents read from the same folders.",
+    "answer": "onmywatch is one plugin of 19 skills that three coding agents read from the same folders.",
     "points": [
       "Three skills load in every session; the others start when you or the agent call them.",
       "Only the Claude Code files are edited by hand. A script writes the rest.",
@@ -12,7 +12,7 @@
   "panels": [
     {"title": "One root folder serves all three hosts.", "ref": "repository root",
      "tree": {"root": "`onmywatch/`", "sub": "one plugin, one marketplace per host", "items": [
-       ["`skills/`", "18 folders, one `SKILL.md` in each; shared by every host"],
+       ["`skills/`", "19 folders, one `SKILL.md` in each; shared by every host"],
        ["`hooks/`", "`always-on.sh` loads three skills and your profile at session start"],
        ["`.claude-plugin/`", "name and version: the only manifest edited by hand"],
        ["`.codex-plugin/`, `.cursor-plugin/`, `.agents/`", "written by `scripts/sync-hosts.py`"],
@@ -26,7 +26,7 @@
      "table": {"head": ["Who starts it", "Skills"], "rows": [
        ["ok: Every session", "just-tell-me, talk-is-cheap, you-get-me"],
        ["ok: You or the agent", "onmywatch, fix-it-properly, did-we-break-it, statechart, sharpen, plan-the-big-one, trust-me-bro, lets-build-pyramids, trust-issues, walk-me-through, no-added-comments"],
-       ["bad: Only you", "brooooo, next-time-faster, show-me, finish-the-pr"]]}},
+       ["bad: Only you", "brooooo, next-time-faster, show-me, finish-the-pr, say-it-like-a-pro"]]}},
     {"title": "The plugin raises the scores it is tested on.", "ref": "README, Evals, 3 runs per case", "half": true,
      "limits": [
        {"label": "Design review, audit log", "value": "0.90, was 0.57", "pct": 90},

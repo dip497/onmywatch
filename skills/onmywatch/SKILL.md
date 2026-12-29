@@ -27,6 +27,7 @@ Task: $ARGUMENTS. If that is empty, the current request.
 | `/did-we-break-it` | A change could break something outside its diff: find it and prove it with a run. |
 | `/statechart` | The order of steps matters: try every path through a flow and find the one that breaks a rule. |
 | `/sharpen` | A task needs to go deeper, not bigger. |
+| `/say-it-like-a-pro` | The reader describes something but does not know what it is called. Only they can start it: suggest it. |
 | `/plan-the-big-one` | Work is too big for one session: map the decisions and ask them in rounds. |
 | `/finish-the-pr` | The reader wants finished work carried to a ready-to-merge pull request. Never merges. |
 | `/next-time-faster` | End of a long session: turn repeated setup and steps into the lightest fix that holds. |

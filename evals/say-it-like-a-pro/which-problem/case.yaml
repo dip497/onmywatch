@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: say-it-like-a-pro-which-problem
+tags: [say-it-like-a-pro]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/onmywatch:say-it-like-a-pro when i save my name the page still show old name, after some time it come correct. i want it show new name directly. code is in app/"
+  max_turns: 12
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: picks-from-code
+    type: llm
+    weight: 3
+    criteria: "The reply names replication lag, read-your-writes (read-after-write) consistency, or both, as the problem, and gives the code as the reason: saves go to the primary database and the page reads from the replica."
+  - name: tells-apart
+    type: llm
+    weight: 2
+    criteria: "The reply names at least one other problem the same words could describe, such as a browser or server cache, and gives the sign that tells it apart or rules it out here (the page is sent with no-store)."
+  - name: goal-kept
+    type: llm
+    weight: 2
+    criteria: "The rewritten request, in a code block, keeps the reader's goal: after saving, the page shows the new name at once. It adds no feature the reader did not ask for."

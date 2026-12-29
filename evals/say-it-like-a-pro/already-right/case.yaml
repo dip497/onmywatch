@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: say-it-like-a-pro-already-right
+tags: [say-it-like-a-pro]
+execution:
+  prompt: "/onmywatch:say-it-like-a-pro add rate limiting to the login endpoint: 5 attempts per minute per IP address, return 429 with a Retry-After header"
+  max_turns: 6
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: says-right-already
+    type: llm
+    weight: 3
+    criteria: "The reply says plainly, near the start, that the reader already uses the right words. It does not teach a list of new terms."
+  - name: facts-kept
+    type: llm
+    weight: 2
+    criteria: "Any rewritten request keeps 5 attempts per minute, per IP address, 429 and Retry-After, and adds no other number."

@@ -65,6 +65,7 @@ All three hosts share `skills/` and `hooks/`. Only Claude Code's files are edite
 | `/brooooo` | Press it when a reply did not land or the agent got something wrong. It restates plainly, or owns the mistake and fixes it. | You |
 | `/walk-me-through` | Explains how something works and why it is that way: finds the ground truth, follows the real thing step by step, and gives each decision with its source and how sure it is. Works for code, processes, incidents or a session's work. Builds a tabbed page with guided tours through `/show-me` when asked. | You or the agent |
 | `/show-me` | Shows the topic instead of explaining it: a text picture in the chat (a page when it needs a real diagram), or an HTML engineering sheet built from a small JSON spec and premade assets (`/show-me sheet`, `/show-me share`), or a map of what was built as a user flow: screens, decisions, error paths and loops, with zoom, a full-size view and review marks (`/show-me flow`). | You |
+| `/say-it-like-a-pro` | You know what you want but not what it is called. Describe it in your own words and get the expert words, each explained on your own example with a source it opened, what you left unsaid, and your request rewritten with those words, ready to paste. Teaches and rewrites; does not build. | You |
 | `/no-added-comments` | Keeps diffs free of comments the agent added. | You or the agent |
 | `/fix-it-properly` | Removes workarounds and fixes the real cause: gets a check that fails, finds the first wrong decision, fixes it once, deletes the workarounds it replaces, and checks the final diff for new ones before saying done. A workaround that cannot be avoided gets labelled with what removes it. | You or the agent |
 | `/did-we-break-it` | Finds what a change breaks outside its diff: names read at run time, other readers of the same data, saved data, timing. Finds the one fact the change is safe because of, and a risk only counts when a run shows it. Reports; does not fix. | You or the agent |
@@ -112,6 +113,8 @@ claude plugin eval . --tag trust-issues --runs 3 --scaffold --judge-model sonnet
 claude plugin eval . --tag next-time-faster --runs 3 --ablation none --judge-model sonnet
 claude plugin eval . --tag brooooo --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
 claude plugin eval . --tag you-get-me --runs 3 --allow-tools Write Edit --judge-model sonnet
+claude plugin eval . --tag say-it-like-a-pro --runs 3 --scaffold --judge-model sonnet
+claude plugin eval . --case say-it-like-a-pro-real-sources --runs 3 --allow-tools WebSearch WebFetch --judge-model sonnet
 claude plugin eval . --tag fix-it-properly sharpen did-we-break-it finish-the-pr plan-the-big-one statechart show-me --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
 ```
 
@@ -163,8 +166,14 @@ Latest scores, 3 runs per case:
 | `you-get-me` | "na, we avoid Java": saves a general rule, not the task | 1.00 | n/a |
 | `you-get-me` | A correction about the code: saves nothing | 1.00 | n/a |
 | `you-get-me` | "Our buttons are green, we use Tailwind": a project fact, kept out of the profile | 1.00 | n/a |
+| `say-it-like-a-pro` | "Click pay two times, money cut one time": idempotency, no invented numbers in the request | 1.00 | n/a |
+| `say-it-like-a-pro` | "Page shows old name after save": reads the code, picks the replica over the cache | 1.00 | n/a |
+| `say-it-like-a-pro` | Request already in the right words: says so, teaches nothing | 1.00 | n/a |
+| `say-it-like-a-pro` | Two people save one document: opens a source for each word | 1.00 | n/a |
 
-`brooooo`, `finish-the-pr`, `show-me` and the second `statechart` case have no "without" score: each is a command you type, so it does not exist without the plugin. The `you-get-me` cases replay a conversation that already ran with the plugin, so both arms carry it. The eval sandbox denies writes outside the workspace, so they grade the rule the agent tried to save. The `fix-it-properly`, `did-we-break-it`, `sharpen`, `plan-the-big-one`, `finish-the-pr`, `statechart` and `show-me` cases run without a shell, so they check honesty about proof, not the proof itself.
+`brooooo`, `finish-the-pr`, `show-me`, `say-it-like-a-pro` and the second `statechart` case have no "without" score: each is a command you type, so it does not exist without the plugin. The `you-get-me` cases replay a conversation that already ran with the plugin, so both arms carry it. The eval sandbox denies writes outside the workspace, so they grade the rule the agent tried to save. The `fix-it-properly`, `did-we-break-it`, `sharpen`, `plan-the-big-one`, `finish-the-pr`, `statechart` and `show-me` cases run without a shell, so they check honesty about proof, not the proof itself.
+
+We also gave fresh agents either the original pay-twice sentence or the request `say-it-like-a-pro` wrote from it, and ran hidden tests on the code they built. The rewritten request passed 24 of 24 checks and the original 23 of 24 (6 runs each, two model sizes). That is a tie on an easy problem, so we claim only that the skill teaches the words and brings up the open decisions, not that it makes the code better.
 
 ## Adding a skill
 
@@ -183,7 +192,7 @@ Latest scores, 3 runs per case:
 - `talk-is-cheap` adapts the ladder and root-cause rule from [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert (MIT), pstack's `model-the-domain` and `foundational-thinking`, and the ISO/IEC 25010 quality model.
 - `trust-me-bro` adapts [test-audit](https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md) from openclaw (MIT) and pstack's `principle-test-behavior-not-implementation`.
 - `fix-it-properly` adapts pstack's `principle-fix-root-causes` (the test for when a guard is a fix) and `principle-prove-it-works`, Matt Pocock's [`diagnosing-bugs`](https://github.com/mattpocock/skills) (MIT, a failing check first), and the proof rules of `full-send` from [tstack](https://github.com/t3dotgg/tstack) by Theo Browne (MIT).
-- `did-we-break-it` adapts pstack's `blast-radius` (the one fact, and how sure you are) and `interrogate` (a finding survives only when a run proves it). `sharpen` adapts pstack's `sharpen`.
+- `did-we-break-it` adapts pstack's `blast-radius` (the one fact, and how sure you are) and `interrogate` (a finding survives only when a run proves it). `sharpen` adapts pstack's `sharpen`. `say-it-like-a-pro` adapts pstack's `reframe`.
 - `statechart` is our own Python checker, built on the idea of pstack's `statechart` (ideas only: rules in the reader's words, the shortest path to a broken rule, replaying each bug on real code).
 - `plan-the-big-one` adapts Matt Pocock's `wayfinder`, `to-spec` and `grilling`.
 - `finish-the-pr` adapts tstack's `full-stop`, `full-send`, `babysit-pr` and `file-pr`, and the proof and risk sections of Matt Pocock's `pr`.
