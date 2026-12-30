@@ -20,7 +20,7 @@ Task: $ARGUMENTS. If that is empty, the current request.
 | `/trust-issues` | A requirement does not fit the design, fixes keep failing on one assumption, or you are asked to rethink. |
 | `/lets-build-pyramids` | Before building or approving a feature: check its design and what breaks at 10x and 100x. |
 | `/show-me` | A topic is hard to follow in prose: show it as a text picture, a diagram, or an HTML sheet to open or share. |
-| `/pr-picture` | Someone must review or understand a pull request and does not know the feature: draw it as an illustrated page. Only they can start it: suggest it. |
+| `/pr-picture` | Someone must review or understand a pull request or a plan and does not know the feature: draw it as an illustrated page. Only they can start it: suggest it. |
 | `/talk-is-cheap` | On in every session: data structures first, cost stated, root-cause fixes, architecture note when the structure is wrong. |
 | `/you-get-me` | On in every session: follow the user's profile, and save how they work when they correct you. |
 | `/fix-it-properly` | You fix a bug or report a fix as done: prove the cause, fix it once, remove workarounds, check the diff. |

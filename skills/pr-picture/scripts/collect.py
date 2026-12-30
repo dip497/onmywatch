@@ -1,4 +1,4 @@
-"""Collect one pull request, or a base...head range, into a work folder for build.py."""
+"""Collect one pull request, a base...head range, or start a plan, in a work folder for build.py."""
 import argparse
 import json
 import re
@@ -101,13 +101,41 @@ def remote_address(remote):
     return re.sub(r"\.git$", "", re.sub(r"^[^@/]+@", "", url)).replace(":", "/")
 
 
+def write_starter(page, number, target, commit, buttons):
+    starter = {"work_item": "", "title": "", "pr": number, "target": target, "commit": commit,
+               "palette": {"ink": "", "sky": "", "accent": ""},
+               "states": [{"id": s, "button": b, "heading": "", "caption": ""}
+                          for s, b in zip(("before", "after"), buttons)],
+               "chapters": [], "notice": [], "questions": [], "loose_ends": "", "other_files": {}}
+    page.write_text(json.dumps(starter, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def start_plan(name, out):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
+        sys.exit("Give the plan a short name without spaces, such as bug-515 or report-export.")
+    out = out or Path.home() / "Downloads" / "pr-picture" / ("plan-" + name)
+    if (out / "files.json").exists() and not json.loads((out / "files.json").read_text(encoding="utf-8")).get("plan"):
+        sys.exit("%s already holds a pull request. Choose another folder." % out)
+    out.mkdir(parents=True, exist_ok=True)
+    collected = {"plan": True, "commit": "", "files": []}
+    (out / "files.json").write_text(json.dumps(collected, indent=1), encoding="utf-8")
+    if not (out / "pr.json").exists():
+        write_starter(out / "pr.json", None, "", "", ("Today", "After the change"))
+    print("Work folder: %s\nSave the full plan or ticket text there as plan.md." % out)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", help="pull request number, pull request link, or base...head")
+    parser.add_argument("target", nargs="?", help="pull request number, pull request link, or base...head")
+    parser.add_argument("--plan", metavar="NAME", help="start a page for a plan or ticket that has no code yet")
     parser.add_argument("--remote", default="origin", help="the remote that has the pull request")
     parser.add_argument("--out", type=Path, help="work folder")
     args = parser.parse_args()
+    if bool(args.plan) == bool(args.target):
+        parser.error("give a pull request or range, or --plan <name>")
+    if args.plan:
+        return start_plan(args.plan, args.out)
 
     azure = re.fullmatch(r"https?://(\S+?/_git/[^/?#]+)/pullrequest/(\d+)(?:[/?#]\S*)?", args.target)
     github = re.fullmatch(r"https?://([^/\s]+/[^/\s]+/[^/\s]+)/pull/(\d+)(?:[/?#]\S*)?", args.target)
@@ -145,12 +173,7 @@ def main():
             print("WARNING: pr.json was written for %s, the pull request is now at %s. Read what changed, "
                   "then update pr.json and its commit." % (str(old.get("commit"))[:11], head[:11]))
     else:
-        starter = {"work_item": "", "title": "", "pr": number, "target": pull["target"], "commit": head,
-                   "palette": {"ink": "", "sky": "", "accent": ""},
-                   "states": [{"id": s, "button": b, "heading": "", "caption": ""}
-                              for s, b in (("before", "Before the PR"), ("after", "After the PR"))],
-                   "chapters": [], "notice": [], "questions": [], "loose_ends": "", "other_files": {}}
-        page.write_text(json.dumps(starter, indent=2, ensure_ascii=False), encoding="utf-8")
+        write_starter(page, number, pull["target"], head, ("Before the PR", "After the PR"))
 
     print("Work folder: %s\nCommit: %s\n%d files, %d commits" % (out, head[:11], len(files), len(commits)))
     for f in files:
