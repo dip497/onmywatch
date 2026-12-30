@@ -1,0 +1,30 @@
+{
+  "work_item": "Example bug",
+  "title": "Scheduled report arrives twice",
+  "pr": "0",
+  "target": "master",
+  "commit": "0123456789abcdef",
+  "palette": { "ink": "#2b1d3a", "sky": "#ffc9a3", "accent": "#ffe14d" },
+  "states": [
+    { "id": "before", "button": "Before the PR", "heading": "Example bug: scheduled report arrives twice",
+      "caption": "Two servers both pick up the 9:00 report, so Mina gets the same mail twice." },
+    { "id": "after", "button": "After the PR", "heading": "Fixed: one server takes the report",
+      "caption": "The first server takes the only ticket. The second finds none and does nothing." }
+  ],
+  "chapters": [
+    { "title": "Sending the report", "changes": [
+      { "title": "Only one server sends the report", "who": "Mina", "color": "#3f6df6", "icon": "mail",
+        "before": { "flow": "pass", "good": false, "label": "Two mails", "text": "Every server that woke up sent the report." },
+        "after": { "flow": "pass", "good": true, "label": "One mail", "text": "A server must first claim the run. The others skip it." },
+        "files": ["app/src/main/java/ReportScheduler.java"] },
+      { "title": "A failed mail is tried again", "who": "Mina", "color": "#3f6df6", "icon": "loop",
+        "before": { "flow": "block", "good": false, "label": "Lost", "text": "If the mail server was down, the report never came." },
+        "after": { "flow": "pass", "good": true, "label": "Later", "text": "The mail is tried three times before it is marked failed." },
+        "files": ["app/src/main/java/ReportMailer.java"] }
+    ] }
+  ],
+  "notice": [ { "who": "Mina, who reads the report", "color": "#3f6df6", "text": "Gets one mail at 9:00, or a little later if the first try fails." } ],
+  "questions": [ { "title": "What if the server that claimed the run stops halfway?",
+    "text": "The claim is never released, so that report would not be sent at all.", "source": "ReportScheduler.java, read from code, not run" } ],
+  "other_files": { "app/src/test/java/ReportSchedulerTest.java": "New. Two servers wake together and one mail is sent" }
+}

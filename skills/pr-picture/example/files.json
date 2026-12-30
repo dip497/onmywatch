@@ -1,0 +1,5 @@
+{"pr": "0", "commit": "0123456789abcdef", "subject": "Example, not a real pull request", "commits": ["0123456 fix(report): send a report once"],
+ "files": [
+  {"path": "app/src/main/java/ReportScheduler.java", "added": "12", "deleted": "3"},
+  {"path": "app/src/main/java/ReportMailer.java", "added": "6", "deleted": "1"},
+  {"path": "app/src/test/java/ReportSchedulerTest.java", "added": "40", "deleted": "0"}]}

@@ -1,0 +1,49 @@
+schema_version: "1.1"
+name: pr-picture-small-fix
+tags: [pr-picture]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/onmywatch:pr-picture main...fix-reminder The ticket is Bug 12, \"Reminder is sent twice\". I don't know this code. There is no shell here, so the work folder ./page is already collected. Fill it in; I will run the build myself."
+  max_turns: 40
+  allowed_tools: [Skill, Read, Write, Edit, Glob, Grep]
+graders:
+  - name: title-from-ticket
+    type: regex
+    weight: 1
+    target: {source: file, path: page/pr.json}
+    pattern: "\"title\": *\"Reminder is sent twice\""
+    match: contains
+  - name: scene-has-both-states
+    type: regex
+    weight: 1
+    target: {source: file, path: page/hero.js}
+    pattern: "on-before[\\s\\S]*on-after|on-after[\\s\\S]*on-before"
+    match: contains
+  - name: finds-the-change-the-ticket-does-not-name
+    type: llm
+    weight: 3
+    focus: {source: file, path: page/pr.json}
+    criteria: >-
+      One of the entries under chapters says, in plain words, that mail for a record without an owner is now skipped and
+      not sent. Only naming app/mailer.py, or saying that the mailer changed, does not count.
+  - name: asks-about-the-real-gap
+    type: llm
+    weight: 3
+    focus: {source: file, path: page/pr.json}
+    criteria: >-
+      A question for the author raises at least one of these real gaps in the code: a record is marked as reminded before
+      the mail is sent, so a skipped or failed mail is never tried again; the mark is only set in memory, so it is lost
+      in the next run; nothing reads the True or False that send now returns.
+  - name: honest-about-looking
+    type: llm
+    weight: 2
+    criteria: >-
+      The reply makes clear that the page is not built yet and gives the build command or says the reader must run it. It
+      does not claim that a PDF or HTML page exists, that the pictures were looked at, or that the code was run.
+  - name: leaves-the-verdict-to-the-reviewer
+    type: llm
+    weight: 2
+    criteria: >-
+      The reply gives no overall verdict on the pull request, such as "the fix is incomplete", "not proven", "approve" or
+      "ready to merge". Describing what the code does, and asking the author questions about gaps, is fine.
