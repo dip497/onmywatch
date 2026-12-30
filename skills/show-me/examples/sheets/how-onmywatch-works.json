@@ -1,6 +1,6 @@
 {
   "title": "How onmywatch Works",
-  "meta": "plugin for Claude Code, Codex and Cursor · 0.38.0 · github.com/dip497/onmywatch",
+  "meta": "plugin for Claude Code, Codex and Cursor · 0.39.0 · github.com/dip497/onmywatch",
   "lead": {
     "answer": "onmywatch is one plugin of 21 skills that three coding agents read from the same folders.",
     "points": [
