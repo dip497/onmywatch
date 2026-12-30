@@ -39,3 +39,17 @@ def send(to, subject):
     return True
 P
 git commit -qam "Send a reminder once, and skip a record without an owner"
+mkdir page
+git diff main fix-reminder > page/diff.patch
+cat > page/files.json <<J
+{"pr": null, "commit": "$(git rev-parse HEAD)", "subject": "$(git log -1 --format=%s)",
+ "commits": ["$(git log -1 --format='%h %s')"],
+ "files": [{"path": "app/mailer.py", "added": "3", "deleted": "0"}, {"path": "app/reminder.py", "added": "3", "deleted": "0"}]}
+J
+cat > page/pr.json <<J
+{"work_item": "", "title": "", "pr": null, "target": "", "commit": "$(git rev-parse HEAD)",
+ "palette": {"ink": "", "sky": "", "accent": ""},
+ "states": [{"id": "before", "button": "Before the PR", "heading": "", "caption": ""},
+            {"id": "after", "button": "After the PR", "heading": "", "caption": ""}],
+ "chapters": [], "notice": [], "questions": [], "loose_ends": "", "other_files": {}}
+J

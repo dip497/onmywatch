@@ -14,5 +14,5 @@ Rules for this file:
 
 - Draw a scene, not boxes and arrows. Users rejected plain diagrams as not eye-catching.
 - Take the title from the work item. A title of our own did not match the ticket and confused the reviewer.
-- Cover every change, also in a large pull request. A short summary of a 69-file change was rejected as no use.
+- Cover every change, also in a large pull request. A short summary of a large change was rejected as no use.
 - Keep one scene per pull request with its own idea and colours. Repeating a scene makes two changes look the same.

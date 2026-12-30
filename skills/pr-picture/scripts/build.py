@@ -1,4 +1,9 @@
-"""Build the picture page from pr.json, hero.js and files.json. Refuses when a changed file is not covered."""
+"""Build the picture page from pr.json, hero.js and files.json. Refuses when a changed file is not covered.
+
+Usage: python3 build.py <work folder> [--no-render]
+
+--no-render writes the HTML only and starts no browser: no PDF, no previews, no layout check.
+"""
 import html
 import json
 import os
@@ -73,6 +78,20 @@ def picture(change, side):
         {"who": change["who"], "color": change.get("color"), "icon": change["icon"], **change[side]}))
 
 
+def short_names(paths):
+    """The file name, with as many folders in front as it takes to tell two files of the same name apart."""
+    def tail(path, parts):
+        return "/".join(path.split("/")[-parts:])
+
+    names = {}
+    for path in paths:
+        parts = 1
+        while tail(path, parts) != path and sum(tail(other, parts) == tail(path, parts) for other in paths) > 1:
+            parts += 1
+        names[path] = tail(path, parts)
+    return names
+
+
 def file_table(rows):
     half = (len(rows) + 1) // 2
     head = "<table><tr><th>File</th><th>Lines</th><th>What changed</th></tr>"
@@ -82,6 +101,7 @@ def file_table(rows):
 
 def page_body(page, collected):
     number, cards_of, sections = 0, {}, []
+    names = short_names([f["path"] for f in collected["files"]])
     for chapter in page["chapters"]:
         cards = ""
         for change in chapter["changes"]:
@@ -94,7 +114,7 @@ def page_body(page, collected):
                       '<div class="names">%s</div></article>') % (
                 number, number, esc(change["title"]), picture(change, "before"), picture(change, "after"),
                 esc(change["before"]["text"]), esc(change["after"]["text"]), api,
-                esc(", ".join(sorted({p.rsplit("/", 1)[-1] for p in change["files"]}))))
+                esc(", ".join(sorted({names[p] for p in change["files"]}))))
         count = len(chapter["changes"])
         sections.append(section("%s: %d change%s" % (chapter["title"], count, "s" * (count > 1)),
                                 '<div class="cards">%s</div>' % cards))
@@ -118,7 +138,7 @@ def page_body(page, collected):
         links = ", ".join('<a href="#c%d">%d</a>' % (n, n) for n in cards_of.get(f["path"], []))
         what = "; ".join(filter(None, ["Change " + links if links else "", esc(page["other_files"].get(f["path"]))]))
         row = '<tr><td title="%s">%s</td><td>+%s −%s</td><td>%s</td></tr>' % (
-            esc(f["path"]), esc(f["path"].rsplit("/", 1)[-1]), f["added"], f["deleted"], what)
+            esc(f["path"]), esc(names[f["path"]]), f["added"], f["deleted"], what)
         (tests if re.search(r"(^|/)(test|tests|__tests__)/|\.(spec|test)\.", f["path"]) else code).append(row)
     for name, rows in (("changed file", code), ("test file", tests)):
         if rows:
@@ -130,7 +150,7 @@ def render(page, collected, hero):
     body, count = page_body(page, collected)
     states = page["states"]
     lines = [sum(int(f[k]) for f in collected["files"] if f[k].isdigit()) for k in ("added", "deleted")]
-    where = " · ".join(filter(None, ["PR %s" % page["pr"] if page.get("pr") else "", page.get("target")]))
+    where = " · ".join(filter(None, ["PR %s" % page["pr"] if page.get("pr") and page["work_item"] != "Pull request %s" % page["pr"] else "", page.get("target")]))
     ref = esc(" · ".join(filter(None, [page["work_item"], page["title"], where])))
     facts = "%d files, +%s −%s, %d changes. Made from commit %s." % (
         len(collected["files"]), *("{:,}".format(n) for n in lines), count, esc(page["commit"][:11]))
@@ -142,9 +162,9 @@ def render(page, collected, hero):
         "VARS": ";".join("--%s:%s" % (k, page["palette"][k]) for k in ("ink", "sky", "accent")),
         "STATE_CSS": "".join('.s-%s [class*="on-"]:not(.on-%s){display:none}' % (s["id"], s["id"]) for s in states),
         "BUTTONS": "".join('<button data-state="%s">%s</button>' % (s["id"], esc(s["button"])) for s in states),
-        "PRINT": "".join('<div class="print"><div class="wrap"><div class="ref">%s</div><h2>%s</h2><div data-scene="%s"></div>'
+        "PRINT": "".join('<div class="print"><div class="wrap"><div class="ref">%s · %s</div><h2>%s</h2><div data-scene="%s"></div>'
                          '<p class="caption">%s</p><p class="facts">%s</p></div></div>' % (
-                             ref, esc(s["heading"]), s["id"], esc(s["caption"]), facts)
+                             ref, esc(s["button"]), esc(s["heading"]), s["id"], esc(s["caption"]), facts)
                          for s in states),
         "BODY": body, "DATA": json.dumps(data).replace("</", "<\\/"),
         "LIBRARY": (ASSETS / "library.js").read_text(encoding="utf-8"), "HERO": hero}
@@ -163,9 +183,10 @@ def browser_run(browser, *args):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    if len(sys.argv) != 2:
-        sys.exit("Usage: build.py <work folder>")
-    work = Path(sys.argv[1]).expanduser().resolve()
+    folders = [a for a in sys.argv[1:] if a != "--no-render"]
+    if len(folders) != 1:
+        sys.exit("Usage: build.py <work folder> [--no-render]")
+    work = Path(folders[0]).expanduser().resolve()
     read = lambda name: (work / name).read_text(encoding="utf-8")
     page, collected, hero = json.loads(read("pr.json")), json.loads(read("files.json")), read("hero.js")
     page.setdefault("other_files", {})
@@ -180,6 +201,12 @@ def main():
     target.write_text(render(page, collected, hero), encoding="utf-8")
     print("All %d files covered.\nHTML: %s" % (len(collected["files"]), target))
 
+    if "--no-render" in sys.argv:
+        print("No PDF, previews or layout check. In your own browser, open the page with %s, and read "
+              "[innerWidth, document.documentElement.dataset.problems]. [] means that everything fits. If the width is "
+              "under 900, make the window wider and reload: the check runs once, when the page loads."
+              % ", ".join("?still=" + s["id"] for s in page["states"]))
+        return
     browser = os.environ.get("PR_PICTURE_BROWSER") or next(filter(None, map(shutil.which, BROWSERS)), None) \
         or next((p for p in BROWSER_PATHS if Path(p).exists()), None)
     if not browser:

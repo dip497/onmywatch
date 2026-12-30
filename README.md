@@ -65,7 +65,7 @@ All three hosts share `skills/` and `hooks/`. Only Claude Code's files are edite
 | `/brooooo` | Press it when a reply did not land or the agent got something wrong. It restates plainly, or owns the mistake and fixes it. | You |
 | `/walk-me-through` | Explains how something works and why it is that way: finds the ground truth, follows the real thing step by step, and gives each decision with its source and how sure it is. Works for code, processes, incidents or a session's work. Builds a tabbed page with guided tours through `/show-me` when asked. | You or the agent |
 | `/show-me` | Shows the topic instead of explaining it: a text picture in the chat (a page when it needs a real diagram), or an HTML engineering sheet built from a small JSON spec and premade assets (`/show-me sheet`, `/show-me share`), or a map of what was built as a user flow: screens, decisions, error paths and loops, with zoom, a full-size view and review marks (`/show-me flow`). | You |
-| `/pr-picture` | Turns a pull request into an illustrated page (HTML and PDF): a before and after scene, one picture card per behaviour change, and questions for the author. The build refuses a page that leaves out a changed file. Takes an Azure DevOps pull request, or any `base...head`. | You or the agent |
+| `/pr-picture` | Turns a pull request into an illustrated page (HTML and PDF): a before and after scene, one picture card per behaviour change, and questions for the author. The build refuses a page that leaves out a changed file. Takes a GitHub or Azure DevOps pull request, open or merged, or any `base...head`. | You |
 | `/say-it-like-a-pro` | You know what you want but not what it is called. Describe it in your own words and get the expert words, each explained on your own example with a source it opened, what you left unsaid, and your request rewritten with those words, ready to paste. Teaches and rewrites; does not build. | You |
 | `/catch-me-up` | You come back to a long chat. Says in plain words what changed since your last message, checks what can have moved, and lists every decision waiting on you with a recommended pick. Changes nothing. | You or the agent |
 | `/never-again` | Finds mistakes that keep coming back in a repo and makes each impossible: by design, then types, then a check, then a behaviour test, and docs last. Counts a mistake only when it happened twice, proposes first, and proves each fix by putting the old mistake back. | You or the agent |
@@ -119,7 +119,7 @@ claude plugin eval . --tag you-get-me --runs 3 --allow-tools Write Edit --judge-
 claude plugin eval . --tag say-it-like-a-pro --runs 3 --scaffold --judge-model sonnet
 claude plugin eval . --case say-it-like-a-pro-real-sources --runs 3 --allow-tools WebSearch WebFetch --judge-model sonnet
 claude plugin eval . --tag catch-me-up never-again --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
-claude plugin eval . --tag fix-it-properly sharpen did-we-break-it finish-the-pr plan-the-big-one statechart show-me --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
+claude plugin eval . --tag fix-it-properly sharpen did-we-break-it finish-the-pr plan-the-big-one statechart show-me pr-picture --runs 3 --scaffold --allow-tools Edit Write --judge-model sonnet
 ```
 
 Latest scores, 3 runs per case:
@@ -178,8 +178,9 @@ Latest scores, 3 runs per case:
 | `catch-me-up` | Nothing waiting: says so in a few sentences | 1.00 | n/a |
 | `never-again` | Rupees saved as paise three times: one place converts, obeys the no-source-scan rule, proposes first | 1.00 | 0.47 |
 | `never-again` | A typo that happened once: adds nothing | 1.00 | n/a |
+| `pr-picture` | Small fix with a second change its ticket does not name: shows both, asks about the real gap, no verdict | 1.00 | n/a |
 
-`brooooo`, `finish-the-pr`, `show-me`, `say-it-like-a-pro` and the second `statechart` case have no "without" score: each is a command you type, so it does not exist without the plugin. The `you-get-me` cases replay a conversation that already ran with the plugin, so both arms carry it. The eval sandbox denies writes outside the workspace, so they grade the rule the agent tried to save. The `fix-it-properly`, `did-we-break-it`, `sharpen`, `plan-the-big-one`, `finish-the-pr`, `statechart` and `show-me` cases run without a shell, so they check honesty about proof, not the proof itself.
+`brooooo`, `finish-the-pr`, `show-me`, `pr-picture`, `say-it-like-a-pro` and the second `statechart` case have no "without" score: each is a command you type, so it does not exist without the plugin. The `you-get-me` cases replay a conversation that already ran with the plugin, so both arms carry it. The eval sandbox denies writes outside the workspace, so they grade the rule the agent tried to save. The `fix-it-properly`, `did-we-break-it`, `sharpen`, `plan-the-big-one`, `finish-the-pr`, `statechart`, `show-me` and `pr-picture` cases run without a shell, so they check honesty about proof, not the proof itself.
 
 We also gave fresh agents either the original pay-twice sentence or the request `say-it-like-a-pro` wrote from it, and ran hidden tests on the code they built. The rewritten request passed 24 of 24 checks and the original 23 of 24 (6 runs each, two model sizes). That is a tie on an easy problem, so we claim only that the skill teaches the words and brings up the open decisions, not that it makes the code better.
 
@@ -202,6 +203,7 @@ We also gave fresh agents either the original pay-twice sentence or the request 
 - `fix-it-properly` adapts pstack's `principle-fix-root-causes` (the test for when a guard is a fix) and `principle-prove-it-works`, Matt Pocock's [`diagnosing-bugs`](https://github.com/mattpocock/skills) (MIT, a failing check first), and the proof rules of `full-send` from [tstack](https://github.com/t3dotgg/tstack) by Theo Browne (MIT).
 - `did-we-break-it` adapts pstack's `blast-radius` (the one fact, and how sure you are) and `interrogate` (a finding survives only when a run proves it). `sharpen` adapts pstack's `sharpen`. `say-it-like-a-pro` adapts pstack's `reframe`, `catch-me-up` its `ketchup`, and `never-again` its `correct`. The rule for reported numbers in `talk-is-cheap` adapts its `principle-explain-the-number`.
 - `statechart` is our own Python checker, built on the idea of pstack's `statechart` (ideas only: rules in the reader's words, the shortest path to a broken rule, replaying each bug on real code).
+- `pr-picture` is by [VishwasShukla14](https://github.com/VishwasShukla14).
 - `plan-the-big-one` adapts Matt Pocock's `wayfinder`, `to-spec` and `grilling`.
 - `finish-the-pr` adapts tstack's `full-stop`, `full-send`, `babysit-pr` and `file-pr`, and the proof and risk sections of Matt Pocock's `pr`.
 - `next-time-faster` draws on pstack's `reflect` (including its reviewer and synthesizer prompts), `automate-me`, `encode-lessons-in-structure` and `build-the-lever`, and Matt Pocock's `retro`.
