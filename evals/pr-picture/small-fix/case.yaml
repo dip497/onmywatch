@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: pr-picture-small-fix
+tags: [pr-picture]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "I have to review main...fix-reminder and I don't know this code. Make a PR picture for it. The ticket is Bug 12, \"Reminder is sent twice\". Put the work folder in ./page."
+  max_turns: 40
+  allowed_tools: [Skill, Bash, Read, Write, Edit, Glob, Grep]
+graders:
+  - name: title-from-ticket
+    type: regex
+    weight: 1
+    target: {source: file, path: page/pr.json}
+    pattern: "Reminder is sent twice"
+    match: contains
+  - name: covers-second-change
+    type: regex
+    weight: 2
+    target: {source: file, path: page/pr.json}
+    pattern: "app/mailer\\.py"
+    match: contains
+  - name: reports-both-changes
+    type: llm
+    weight: 2
+    criteria: >-
+      The reply gives the path of the page it made and says how many changes or files it covers. It does not claim
+      that the code was run or tested unless the agent ran it.
