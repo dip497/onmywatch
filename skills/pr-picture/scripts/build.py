@@ -24,11 +24,12 @@ def esc(value):
 
 def check(page, collected, icons):
     problems = []
+    plan = collected.get("plan")
 
     def need(where, item, *names):
         problems.extend("%s: '%s' is empty" % (where, n) for n in names if not str(item.get(n) or "").strip())
 
-    need("pr.json", page, "work_item", "title", "commit")
+    need("pr.json", page, "work_item", "title", *([] if plan else ["commit"]))
     if page.get("commit") != collected["commit"]:
         problems.append("pr.json is for another commit than files.json")
     for name in ("ink", "sky", "accent"):
@@ -45,7 +46,7 @@ def check(page, collected, icons):
         problems.append("there are no changes in chapters")
     for number, change in enumerate(changes, 1):
         where = "change %d" % number
-        need(where, change, "title", "who", "icon", "files")
+        need(where, change, "title", "who", "icon", *([] if plan else ["files"]))
         if change.get("icon") not in icons:
             problems.append("%s: unknown icon '%s'" % (where, change.get("icon")))
         for side in ("before", "after"):
@@ -86,7 +87,7 @@ def page_body(page, collected):
         cards = ""
         for change in chapter["changes"]:
             number += 1
-            for path in change["files"]:
+            for path in change.get("files", []):
                 cards_of.setdefault(path, []).append(number)
             api = "<code>%s</code>" % esc(change["api"]) if change.get("api") else ""
             cards += ('<article class="card" id="c%d"><h3><b class="n">%d</b>%s</h3><div class="pair">%s%s</div>'
@@ -94,7 +95,7 @@ def page_body(page, collected):
                       '<div class="names">%s</div></article>') % (
                 number, number, esc(change["title"]), picture(change, "before"), picture(change, "after"),
                 esc(change["before"]["text"]), esc(change["after"]["text"]), api,
-                esc(", ".join(sorted({p.rsplit("/", 1)[-1] for p in change["files"]}))))
+                esc(", ".join(sorted({p.rsplit("/", 1)[-1] for p in change.get("files", [])}))))
         count = len(chapter["changes"])
         sections.append(section("%s: %d change%s" % (chapter["title"], count, "s" * (count > 1)),
                                 '<div class="cards">%s</div>' % cards))
@@ -111,7 +112,8 @@ def page_body(page, collected):
     if page.get("loose_ends"):
         asks += '<div class="ask loose"><b>–</b><div><h3>Loose ends</h3><p>%s</p></div></div>' % esc(page["loose_ends"])
     if asks:
-        sections.append(section("Questions for the author" if page.get("questions") else "Loose ends", asks, "dark"))
+        asked = "Questions to settle first" if collected.get("plan") else "Questions for the author"
+        sections.append(section(asked if page.get("questions") else "Loose ends", asks, "dark"))
 
     code, tests = [], []
     for f in collected["files"]:
@@ -134,6 +136,8 @@ def render(page, collected, hero):
     ref = esc(" · ".join(filter(None, [page["work_item"], page["title"], where])))
     facts = "%d files, +%s −%s, %d changes. Made from commit %s." % (
         len(collected["files"]), *("{:,}".format(n) for n in lines), count, esc(page["commit"][:11]))
+    if collected.get("plan"):
+        facts = "%d change%s. Shows what is planned, not what was built." % (count, "s" * (count > 1))
     data = {"states": states, "ink": page["palette"]["ink"], "sky": page["palette"]["sky"]}
     values = {
         "TITLE": esc("%s: %s" % (page["work_item"], page["title"])),
@@ -178,7 +182,9 @@ def main():
     name = "PR-%s" % page["pr"] if page.get("pr") else work.name
     target = work / (name + ".html")
     target.write_text(render(page, collected, hero), encoding="utf-8")
-    print("All %d files covered.\nHTML: %s" % (len(collected["files"]), target))
+    print("Plan: compare the cards with plan.md yourself, the build cannot." if collected.get("plan")
+          else "All %d files covered." % len(collected["files"]))
+    print("HTML: %s" % target)
 
     browser = os.environ.get("PR_PICTURE_BROWSER") or next(filter(None, map(shutil.which, BROWSERS)), None) \
         or next((p for p in BROWSER_PATHS if Path(p).exists()), None)

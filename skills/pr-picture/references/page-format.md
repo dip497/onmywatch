@@ -30,6 +30,9 @@ green or red. So a leak is `pass` with `good: false`. `who` and `label` are one 
 
 `files` and `other_files` use the paths from `files.json`. A file may be in several cards.
 
+For a plan leave `pr`, `target`, `commit`, `files` and `other_files` empty. `before` is how it works today and `after` is
+what the plan says will happen.
+
 Cards are numbered in order: `c1`, `c2`, ... Questions are `q1`, `q2`, ... Pins in the scene use these ids;
 pin the main ones, not all.
 

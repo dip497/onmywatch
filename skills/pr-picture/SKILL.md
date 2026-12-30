@@ -1,13 +1,15 @@
 ---
 name: pr-picture
-description: Turns a pull request into an illustrated picture page (HTML and PDF) so a reviewer who does not know the feature understands every change without reading all the code. Use when someone pastes an Azure DevOps pull request link and wants to see or understand it, or says "PR picture", "visualise this PR", "explain this PR visually", "make for this", "show me what this PR does", "is PR ka picture banao". Covers every changed file and every behaviour change. Not a code review with a verdict.
+description: Turns a pull request, or a plan or ticket before any code exists, into an illustrated picture page (HTML and PDF) so someone who does not know the feature understands every change. Use when someone pastes an Azure DevOps pull request link, a plan or a requirement and wants to see or understand it, or says "PR picture", "picture of this plan", "explain this requirement visually", "visualise this PR", "explain this PR visually", "make for this", "show me what this PR does", "is PR ka picture banao". Covers every changed file and every behaviour change. Not a code review with a verdict.
 compatibility: Needs git and Python 3.8+. PDF needs Chrome, Chromium or Edge; without one only the HTML is made.
 ---
 
 # PR picture
 
-The reader has the pull request open and does not know the feature. After this page they should be able to say what
-was wrong or missing, what is different now, and what to ask the author.
+The reader has the pull request or the plan open and does not know the feature. After this page they should be able to
+say what was wrong or missing, what is different now, and what to ask the author.
+
+For a plan or ticket without code, follow the same steps with the changes in "A plan instead of a pull request" below.
 
 File names below are relative to this skill's folder. Run the commands from the clone of the repository the pull request
 belongs to. `python3` is `python` or `py` on Windows.
@@ -23,6 +25,7 @@ Run from inside the clone of the repository the pull request belongs to:
 ```
 python3 <this skill>/scripts/collect.py <PR number or link>       # open or already merged
 python3 <this skill>/scripts/collect.py <base>...<head>           # a branch without a pull request
+python3 <this skill>/scripts/collect.py --plan <short name>          # a plan or ticket, no code yet
 ```
 
 It prints the work folder (default `~/Downloads/pr-picture/PR-<n>/`) holding `diff.patch`, `files.json` and a starter
@@ -90,6 +93,18 @@ you can see that a behaviour inside a file was missed.
 Reply in the user's language with: the paths of the PDF and HTML, how many changes and files are covered, and the
 questions for the author. Do not post to the pull request, commit, or publish the page unless the user asks. These
 pages can describe security faults that are not fixed yet.
+
+## A plan instead of a pull request
+
+- **Collect:** run `collect.py --plan <short name>`, then save the full plan or ticket text in the work folder as
+  `plan.md`. There is no diff.
+- **Understand:** read all of `plan.md`, and the code it will touch, to learn how it works today. Each behaviour the plan
+  changes is one card. `before` is today, `after` is what the plan says; never add behaviour the plan does not have.
+- **Questions:** what the plan leaves out or contradicts, and what the code today makes hard. `source` names the part of
+  the plan or the place in the code.
+- **Before delivering:** go through `plan.md` once more, point by point. The build cannot tell that a point is missing.
+- **Deliver:** say that the page shows what is planned, not what was built. If there is a pull request later, make a new
+  page from it.
 
 ## 7. Learn
 
