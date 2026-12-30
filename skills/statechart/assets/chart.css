@@ -1,0 +1,144 @@
+/* The statechart page: rules and steps on the left, a small map of each part on the right.
+   Colours and fonts come from show-me's base.css.
+   Text is 20, 16, 15 or 14 pixels. Every control is --control high. Space is 4, 8, 12, 16 or 24. */
+.chartpage{
+  --control:32px; --edge:color-mix(in srgb,var(--line) 60%,transparent);
+  --left-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3 5 8l5 5'/%3E%3C/svg%3E");
+  --right-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 3 5 5-5 5'/%3E%3C/svg%3E");
+  --cross-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m4 4 8 8M12 4l-8 8'/%3E%3C/svg%3E");
+  --tick-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.5 3.5L13 4.5'/%3E%3C/svg%3E");
+  --dash-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  --moon-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z'/%3E%3C/svg%3E");
+  --sun-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='2.8'/%3E%3Cpath d='M8 1.5v1M8 13.5v1M1.5 8h1M13.5 8h1M3.4 3.4l.7.7M11.9 11.9l.7.7M12.6 3.4l-.7.7M4.1 11.9l-.7.7'/%3E%3C/svg%3E");
+  display:flex;flex-direction:column;min-block-size:100dvh;font-size:15px;line-height:1.4;
+}
+@media (pointer:coarse){.chartpage{--control:44px}}
+.chartpage button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+.chartpage :is(h1,h2,h3,p,ul,ol){margin:0;padding:0;list-style:none}
+.chartpage :is(button,summary,input):focus-visible{outline:2px solid var(--note);outline-offset:2px}
+.icon::before{content:"";display:block;inline-size:16px;block-size:16px;background:currentColor;mask:var(--icon) center/contain no-repeat}
+.unseen{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.top{display:flex;align-items:center;gap:12px;min-block-size:56px;padding:8px 24px;border-block-end:1px solid var(--hair)}
+.top h1{font-size:16px;line-height:1.3;font-weight:600}
+.top p{flex:1;color:var(--muted);font-size:14px}
+.chartpage main{flex:1;display:grid;grid-template-columns:376px minmax(0,1fr);align-items:start}
+
+/* The controls: one height, one look. */
+.chartpage :is(.theme,.back,.next){--icon:var(--right-icon);display:grid;place-items:center;flex:none;inline-size:var(--control);block-size:var(--control);border-radius:6px}
+.chartpage .theme{--icon:var(--moon-icon);margin-inline-end:-8px;color:var(--muted)}
+.chartpage .theme.dark{--icon:var(--sun-icon)}
+.chartpage .back{--icon:var(--left-icon)}
+.walk{display:flex;align-items:center;flex:none;border:1px solid var(--edge);border-radius:7px}
+.walk[hidden]{display:none}
+.count{min-inline-size:62px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chartpage .all{flex:none;block-size:calc(var(--control) + 2px);padding-inline:12px;border:1px solid var(--edge);border-radius:7px;font-size:14px}
+.chartpage .all[hidden]{display:none}
+.why{display:flex;align-items:center;gap:8px;flex:none;block-size:var(--control);padding-inline:10px;border-radius:6px;font-size:14px;cursor:pointer;user-select:none}
+.why[hidden]{display:none}
+.why input{inline-size:16px;block-size:16px;margin:0;accent-color:var(--note);cursor:pointer}
+.chartpage :is(.theme,.back,.next,.all):hover,.why:hover{background:var(--fill);color:var(--ink)}
+.chartpage :is(.back,.next)[aria-disabled="true"]{color:var(--line);background:none;cursor:default}
+
+/* Rules, and under a broken one the steps that break it. Icons and step numbers share one column. */
+.rules{position:sticky;inset-block-start:0;max-block-size:100dvh;overflow:auto;padding:16px 16px 24px}
+.rules h2{padding:4px 8px 12px;font-size:20px;line-height:1.3;font-weight:600}
+.rules h2.bad{color:var(--bad)}.rules h2.ok{color:var(--ok)}
+.rule .head{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:7px 8px;border-radius:6px;list-style:none}
+.rule summary::-webkit-details-marker{display:none}
+.rule summary{cursor:pointer}
+.rule summary:hover{background:var(--fill)}
+.rule details[open]>summary{font-weight:600}
+.mark{display:grid;place-items:center;block-size:21px}
+.mark.broken{--icon:var(--cross-icon);color:var(--bad)}
+.mark.holds{--icon:var(--tick-icon);color:var(--ok)}
+.mark.not-checked{--icon:var(--dash-icon);color:var(--muted)}
+.steps{counter-reset:step -1}
+.steps li{counter-increment:step;position:relative;padding:5px 8px 7px 42px;border-radius:6px}
+.steps li::before{content:counter(step);position:absolute;inset-inline-start:8px;inset-block-start:4px;z-index:1;inline-size:24px;block-size:24px;display:grid;place-items:center;border:1px solid var(--edge);border-radius:50%;background:var(--paper);color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:19.5px;inset-block:28px -4px;border-inline-start:1px solid var(--edge)}
+.steps li.again:not(:last-child)::after{border-inline-start:1px dashed var(--bad)}
+.steps li:hover{background:var(--fill)}
+.steps button::after{content:"";position:absolute;inset:0;border-radius:6px}
+.steps button:focus-visible{outline:0}
+.steps button:focus-visible::after{outline:2px solid var(--note);outline-offset:-2px}
+.steps li.here{background:var(--note-soft)}
+.steps li.here::before{background:var(--note);border-color:var(--note);color:var(--paper)}
+.steps li.here button{font-weight:600}
+.steps li.last::before{border-color:var(--bad);color:var(--bad)}
+.steps li.last.here::before{background:var(--bad);color:var(--paper)}
+.change{display:block;font-size:14px;color:var(--muted)}
+.change b{font-weight:500;color:var(--ink)}
+.ending{margin:2px 8px 16px 42px!important;color:var(--bad)}
+.notes{margin:12px 8px 0!important;color:var(--muted);font-size:14px}
+.notes li+li{margin-block-start:8px}
+
+/* The parts. */
+.stage{align-self:stretch;min-inline-size:0;padding:0 24px 32px;border-inline-start:1px solid var(--hair)}
+.bar{position:sticky;inset-block-start:0;z-index:3;display:flex;align-items:center;gap:4px;min-block-size:64px;padding-block:8px;background:var(--paper)}
+.bar h2{flex:1;min-inline-size:0;margin-inline:12px;font-size:16px;line-height:1.3;font-weight:600}
+.bar .walk[hidden]+h2{margin-inline-start:0}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px;align-items:start}
+.parts.placed{grid-auto-rows:4px;row-gap:0}
+.part{min-inline-size:0;padding:12px;border:1px solid transparent;border-radius:10px;background:var(--fill)}
+.part.moved{border-color:var(--note)}
+.part.broke{border-color:var(--bad)}
+.part h3{font-size:15px;line-height:1.4;font-weight:600}
+.chartpage .fold{display:flex;align-items:center;gap:8px;inline-size:100%;font-weight:600;border-radius:4px}
+.fold::after{content:"";flex:none;margin-inline-start:auto;inline-size:14px;block-size:14px;background:var(--muted);mask:var(--right-icon) center/contain no-repeat;rotate:90deg}
+.fold[aria-expanded="false"]::after{rotate:none}
+.now{font-weight:400;color:var(--muted)}
+.fold[aria-expanded="true"] .now{display:none}
+.still{margin-block-start:24px}
+.still[hidden]{display:none}
+.still h3.label{margin-block-end:8px;font-size:14px;font-weight:400;color:var(--muted)}
+.still .parts{gap:8px 16px}
+.still .part{padding:8px 12px}
+.still .fold[aria-expanded="false"]{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:0 8px;font-weight:500}
+.still .now{grid-area:2 / 1}
+.still .fold[aria-expanded="false"]::after{grid-area:1 / 2 / 3}
+.map{position:relative;margin-block-start:10px;padding-inline:var(--left,12px) var(--right,12px)}
+.part.folded .map,.part.folded .cut{display:none}
+.map svg{position:absolute;inset:0;inline-size:100%;block-size:100%;overflow:visible;pointer-events:none}
+.map path{fill:none;stroke:var(--line);stroke-width:1.25}
+.map path.tip{fill:var(--line);stroke:none}
+.map path.was{stroke:var(--muted);stroke-width:1.5}.map path.tip.was{fill:var(--muted);stroke:none}
+.map path.go{stroke:var(--note);stroke-width:2.5}.map path.tip.go{fill:var(--note);stroke:none}
+.broke .map path.go{stroke:var(--bad)}.broke .map path.tip.go{fill:var(--bad);stroke:none}
+.boxes>li{padding-block-end:16px}
+.boxes>li:last-of-type{padding-block-end:0}
+.boxes>li[hidden]{display:none}
+.chartpage .box{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;inline-size:100%;min-block-size:32px;padding:5px 10px;border:1px solid var(--edge);border-radius:6px;background:var(--paper);line-height:1.35;transition:background-color .15s,color .15s}
+.chartpage .box:hover{border-color:var(--muted)}
+.starts{flex:none;font-size:14px;color:var(--muted)}
+.walking .starts{display:none}
+.walking .box{color:var(--muted);background:none}
+.walking .been .box{color:var(--ink);background:var(--paper);border-color:var(--line)}
+.walking .at .box{background:var(--note);border-color:var(--note);color:var(--paper);font-weight:500}
+.walking .broke .at .box{background:var(--bad);border-color:var(--bad)}
+.chartpage .causes{padding:6px 4px 4px 10px;font-size:14px}
+.causes li+li{margin-block-start:6px}
+p.causes{color:var(--muted)}
+.js .causes{display:none}
+.js .open>.causes{display:block}
+.causes :is(.to,.while){color:var(--muted)}
+.while{display:block}
+.while b{font-weight:500;color:var(--ink)}
+.others{display:none}
+.chartpage .others.some{display:block;margin-block-start:10px;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.chartpage .cut{margin-block-start:10px;font-size:14px;color:var(--muted)}
+
+@media (max-width:860px){
+  .chartpage main{grid-template-columns:minmax(0,1fr)}
+  .top{flex-wrap:wrap;gap:0 12px;padding:10px 16px}
+  .top h1{flex:1}
+  .top p{order:1;flex:1 0 100%}
+  .rules{position:static;max-block-size:none;padding:12px 8px 16px}
+  .stage{padding:0 16px 24px;border-inline-start:0}
+  .bar{flex-wrap:wrap;margin-inline:-16px;padding:8px 16px;margin-block-end:12px;border-block:1px solid var(--hair)}
+  .bar h2{order:1;flex:1 0 100%;margin:4px 0 0}
+  .bar .all{margin-inline-start:auto}
+}
+@media (prefers-reduced-motion:reduce){.chartpage .box{transition:none}}
+@media (forced-colors:active){.walking .at .box{outline:3px solid Highlight}.icon::before,.fold::after{background:CanvasText}}
+@media print{.rules{position:static;max-block-size:none}.bar{position:static}}

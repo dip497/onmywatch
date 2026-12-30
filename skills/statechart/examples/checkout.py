@@ -34,7 +34,8 @@ RULES = {"A customer is never charged twice": lambda s: s["charged"] <= 1,
 
 
 def screen(s):
-    return {"cart": "Cart", "paying": "Paying", "retrying": "Retrying", "paid": "Paid"}[s["phase"]]
+    return {"Order": {"cart": "In the cart", "paying": "Paying", "retrying": "Waiting to retry", "paid": "Paid"}[s["phase"]],
+            "Money taken": ["Nothing", "Once", "Twice"][s["charged"]]}
 
 
 def is_end(s):

@@ -98,7 +98,7 @@ def mark(spec_name, page):
 def page_html(spec, content, kind, script):
     lead = spec["lead"]
     points = "".join(f"<li>{code(p)}</li>" for p in lead.get("points", []))
-    css = (HERE.parent / "assets" / "sheet.css").read_text()
+    css = "\n".join((HERE.parent / "assets" / f).read_text() for f in ("base.css", "sheet.css"))
     extra = f"\n<style>\n{spec['css']}\n</style>" if spec.get("css") else ""
     return f"""<!doctype html>
 <html lang="en">

@@ -54,7 +54,7 @@
           "path": [
             {
               "where": "`build.py:101`",
-              "what": "Reads `assets/sheet.css` and puts it in a style tag.",
+              "what": "Reads `assets/base.css` and `assets/sheet.css` and puts them in a style tag.",
               "passes": "the page text"
             },
             {

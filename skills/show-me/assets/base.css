@@ -1,0 +1,25 @@
+/* Readability floor: body 17px, nothing under 14px, text contrast 4.5:1 or more in both themes. */
+:root{
+  --paper:#f4f4f3; --ink:#1e1e1e; --muted:#555555; --line:#9b9b9b; --hair:#dddddc;
+  --badge:#e4e4e3; --badge-ink:#1e1e1e; --fill:#eaeae9;
+  --note:#2a2a2a; --note-soft:#e1e1e0; --ok:#2f6a45; --ok-soft:#e3ece6; --bad:#a3372f; --bezel:#2a2a2a;
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --radius:8px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1a1a1a; --ink:#e6e6e5; --muted:#a8a8a7; --line:#5e5e5e; --hair:#2f2f2f;
+  --badge:#2b2b2b; --badge-ink:#e6e6e5; --fill:#222222;
+  --note:#f1f1f0; --note-soft:#333333; --ok:#8ec8a0; --ok-soft:#1f2c24; --bad:#ec9a92; --bezel:#4a4a4a; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#1a1a1a; --ink:#e6e6e5; --muted:#a8a8a7; --line:#5e5e5e; --hair:#2f2f2f;
+  --badge:#2b2b2b; --badge-ink:#e6e6e5; --fill:#222222;
+  --note:#f1f1f0; --note-soft:#333333; --ok:#8ec8a0; --ok-soft:#1f2c24; --bad:#ec9a92; --bezel:#4a4a4a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+code,.mono{font-family:var(--mono);font-size:.9em}
+::selection{background:var(--note-soft);color:var(--ink)}
+html{scrollbar-color:var(--line) transparent}
+a{color:var(--note);text-underline-offset:3px}
+table,.limits,.schedule,.meta{font-variant-numeric:tabular-nums}

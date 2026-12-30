@@ -4,8 +4,7 @@ Usage: python3 check_model.py model.py [--out DIR] [--no-page]
 
 The model is a small Python file: START, STEPS, RULES, and optionally TITLE, screen, is_end and
 MAX_STATES (see ../SKILL.md). This visits every state breadth first, so the path it reports for
-each broken rule is a shortest one. It writes report.md and chart.json to DIR, then builds
-chart.html with show-me's flow page.
+each broken rule is a shortest one. It writes report.md, chart.json and chart.html to DIR.
 
 Exits 0 if every rule holds and every state can finish, 1 if not, and 2 if the check could not
 be completed: a bad model, or more states than MAX_STATES. Uses only the Python standard library.
@@ -13,15 +12,18 @@ be completed: a bad model, or more states than MAX_STATES. Uses only the Python 
 import copy
 import importlib.util
 import json
-import subprocess
 import sys
 from collections import deque
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import page  # noqa: E402
+from parts import words  # noqa: E402
+
 DEFAULT_MAX_STATES = 100_000
-CHART_BUDGET = 20
+NEVER_STUCK = "It never stops half way, with no next step"
+CAN_FINISH = "It can always still finish"
 
 
 class BadModel(Exception):
@@ -120,88 +122,46 @@ def check(model):
             "never_used": [s for s in model.STEPS if s not in used]}
 
 
-def word_for(model):
-    screen = getattr(model, "screen", None)
-    return screen if screen else (lambda s: ", ".join(f"{k} {v}" for k, v in s.items()))
-
-
-def values_table(group):
-    rows = []
-    for var in group[0]:
-        seen = list(dict.fromkeys(json.dumps(s.get(var)) for s in group))
-        rows.append([f"`{var}`", ", ".join(seen)])
-    return {"head": ["Value", "Can be"], "rows": rows}
-
-
-def whole_map(model, result, word):
-    """One flow state per word from screen(), and one link per pair of them, joining the step names."""
-    groups, ids = {}, {}
-    for s in result["states"].values():
-        groups.setdefault(word(s), []).append(s)
-    for i, w in enumerate(groups):
-        ids[w] = f"s{i}"
-    breaks = {w: [r for r, holds in model.RULES.items() if any(not holds(s) for s in g)] for w, g in groups.items()}
-    joined = {}
-    for a, label, b in result["edges"]:
-        wa, wb = word(result["states"][a]), word(result["states"][b])
-        if wa != wb:
-            names = joined.setdefault((wa, wb), [])
-            if label not in names:
-                names.append(label)
-    states = []
-    for w, g in groups.items():
-        state = {"id": ids[w], "title": w, "table": values_table(g)}
-        if breaks[w]:
-            always = all(not holds(s) for s in g for r, holds in model.RULES.items() if r in breaks[w])
-            state["sub"] = "Breaks a rule" if always else "Can break a rule"
-            state["note"] = ("Breaks: " if always else "Can break: ") + "; ".join(breaks[w])
-        states.append(state)
-    links = [{"from": ids[a], "to": ids[b], "label": " or ".join(n), "error": bool(breaks[b])} for (a, b), n in joined.items()]
-    starts = list(dict.fromkeys(word(result["states"][k]) for k in result["starts"]))
-    start = ids[starts[0]]
-    if len(starts) > 1:
-        states.insert(0, {"id": "start", "title": "Start", "table": {"head": ["Starts in"], "rows": [[w] for w in starts]}})
-        links += [{"from": "start", "to": ids[w], "label": "starts here"} for w in starts]
-        start = "start"
-    return {"id": "all-states", "label": "All states", "frame": "none", "width": 400, "start": start,
-            "summary": f"{len(result['states'])} states and {len(result['edges'])} steps, drawn as {len(groups)} boxes.",
-            "states": states, "links": links}
-
-
-def path_flow(fid, title, path, result, word, last_note):
-    states, links = [], []
-    for i, (label, key) in enumerate(path):
-        s = result["states"][key]
-        state = {"id": f"p{i}", "title": word(s), "table": values_table([s])}
-        if i == len(path) - 1:
-            state["sub"], state["note"] = "Path ends here", last_note
-        states.append(state)
-        if label:
-            links.append({"from": f"p{i - 1}", "to": f"p{i}", "label": label, "error": i == len(path) - 1})
-    return {"id": fid, "label": title, "frame": "none", "width": 400, "start": "p0",
-            "summary": f"The shortest path: {len(path) - 1} steps.", "states": states, "links": links}
+def boxes_for(model, states):
+    """The name of each part, and for each state the box that each part is in."""
+    screen = getattr(model, "screen", None) or (lambda s: {k[:1].upper() + k[1:].replace("_", " "): v for k, v in s.items()})
+    names, boxes = None, {}
+    for k, s in states.items():
+        shown = screen(s)
+        shown = shown if isinstance(shown, dict) else {"": shown}
+        names = names or list(shown)
+        if list(shown) != names:
+            raise BadModel(f"screen() gave the parts {', '.join(names)} for one state and {', '.join(shown)} for {k}. "
+                           "Give the same parts in the same order for every state")
+        boxes[k] = [words(v) for v in shown.values()]
+    return names, boxes
 
 
 def problems(result):
-    out = [(f"Rule broken: {rule}", path) for rule, path in result["broken"].items()]
+    """Each problem as (rule, heading for the report, last line of the story, path)."""
+    out = [(rule, f"Rule broken: {rule}", "The rule is broken here.", path) for rule, path in result["broken"].items()]
     if result["no_way_out"]:
-        out.append(("Stops with no step out, and is not an end state", result["no_way_out"]))
+        out.append((NEVER_STUCK, "Stops with no step out, and is not an end state",
+                    "It stops here: no step can happen, and this is not an end.", result["no_way_out"]))
     if result["stuck"] and result["stuck"] != result["no_way_out"]:
-        out.append(("Can no longer reach an end state", result["stuck"]))
+        out.append((CAN_FINISH, "Can no longer reach an end state", "From here, no path leads to an end.", result["stuck"]))
     return out
 
 
-def report_text(model, result, word):
-    found = problems(result)
+def report_text(model, result, names, boxes):
     title = getattr(model, "TITLE", "Model")
     lines = [f"# {title}", "", f"Checked {len(result['states'])} states and {len(result['edges'])} steps: every path.", ""]
     held = [r for r in model.RULES if r not in result["broken"]]
     lines += ["## Rules", ""] + [f"- HOLDS: {r}" for r in held] + [f"- BROKEN: {r}" for r in result["broken"]] + [""]
-    for name, path in found:
-        lines += [f"## {name}", ""]
+    for _, heading, _, path in problems(result):
+        lines += [f"## {heading}", ""]
+        before, seen = [None] * len(names), {}
         for i, (label, key) in enumerate(path):
-            s = result["states"][key]
-            lines.append(f"{i}. {'Start' if label is None else label} -> {word(s)}  {json.dumps(s, sort_keys=True)}")
+            state = result["states"][key]
+            at = "; ".join(f"{n}: {b}" if n else b for n, b, was in zip(names, boxes[key], before) if b != was)
+            values = {k: v for k, v in state.items() if i == 0 or v != seen.get(k)}
+            lines.append(f"{i}. {'Start' if label is None else label} -> {at or 'no box changes'}  {json.dumps(values, sort_keys=True)}")
+            before, seen = boxes[key], state
         lines.append("")
     if result["never_used"]:
         lines += ["## Steps that never happened", "", "These steps can never run, so the model may be wrong:", ""]
@@ -209,20 +169,28 @@ def report_text(model, result, word):
     return "\n".join(lines)
 
 
-def chart_spec(model, result, word):
+def chart_spec(model, result, names, boxes):
     found = problems(result)
-    title = getattr(model, "TITLE", "State Chart")
-    n = len(model.RULES)
-    answer = (f"{len(result['broken'])} of {n} rules can break." if result["broken"]
-              else f"All {n} rules hold on every path." + (" Some states have a problem." if found else ""))
-    points = [f"Checked every path: {len(result['states'])} states and {len(result['edges'])} steps."]
-    points += [name for name, _ in found]
-    if result["never_used"]:
-        points.append("Steps that never happened: " + ", ".join(result["never_used"]))
-    flows = [whole_map(model, result, word)]
-    for i, (name, path) in enumerate(found):
-        flows.append(path_flow(f"problem-{i + 1}", name, path, result, word, name))
-    return {"title": title, "meta": "every path checked by statechart", "lead": {"answer": answer, "points": points}, "flows": flows}
+    checked = [*model.RULES, NEVER_STUCK]
+    if hasattr(model, "is_end") and not (result["stuck"] and result["stuck"] == result["no_way_out"]):
+        checked.append(CAN_FINISH)
+    story_of = {rule: i for i, (rule, *_) in enumerate(found)}
+    rules = [{"text": r, "result": "broken" if r in story_of else "holds", "story": story_of.get(r)} for r in checked]
+    place, situations = {}, []
+    for k in result["states"]:
+        b = tuple(boxes[k])
+        if b not in place:
+            place[b] = len(situations)
+            situations.append(boxes[k])
+    at = {k: place[tuple(b)] for k, b in boxes.items()}
+    notes = [f"Never happened: {', '.join(result['never_used'])}. The model may be wrong, so do not trust a rule that "
+             "holds yet."] if result["never_used"] else []
+    return {"title": getattr(model, "TITLE", "State Chart"), "checked": f"Every path was tried: {len(result['states']):,} situations.",
+            "notes": notes, "rules": rules,
+            "stories": [{"boxes": boxes[path[0][1]], "steps": [{"text": label, "boxes": boxes[k]} for label, k in path[1:]],
+                         "loop": None, "ending": ending} for _, _, ending, path in found],
+            "names": names, "situations": situations, "whole": True, "starts": sorted({at[k] for k in result["starts"]}),
+            "moves": list(dict.fromkeys((at[a], at[b], label) for a, label, b in result["edges"] if at[a] != at[b]))}
 
 
 def main():
@@ -232,23 +200,17 @@ def main():
     try:
         model = load_model(model_path)
         result = check(model)
+        names, boxes = boxes_for(model, result["states"])
     except BadModel as err:
         print(f"NOT CHECKED: {err}")
         return 2
-    word = word_for(model)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "report.md").write_text(report_text(model, result, word))
-    (out / "chart.json").write_text(json.dumps(chart_spec(model, result, word), indent=1, ensure_ascii=False))
-    print((out / "report.md").read_text())
-    boxes = len({word(s) for s in result["states"].values()})
-    if boxes > CHART_BUDGET:
-        print(f"WARN {boxes} boxes on the chart. Give screen() coarser words so a person can read it")
+    report, spec = report_text(model, result, names, boxes), chart_spec(model, result, names, boxes)
+    (out / "report.md").write_text(report, encoding="utf-8")
+    (out / "chart.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    print(report)
     if "--no-page" not in sys.argv:
-        builder = HERE.parent.parent / "show-me" / "scripts" / "build.py"
-        built = subprocess.run([sys.executable, str(builder), str(out / "chart.json"), str(out / "chart.html"), "--no-render"], capture_output=True, text=True)
-        print(built.stdout.strip() or built.stderr.strip())
-        if built.returncode:
-            return 2
+        print("\n".join(page.build(spec, out / "chart.html")))
     return 1 if problems(result) else 0
 
 

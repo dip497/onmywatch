@@ -25,7 +25,7 @@ Task: $ARGUMENTS. If that is empty, the current request.
 | `/fix-it-properly` | You fix a bug or report a fix as done: prove the cause, fix it once, remove workarounds, check the diff. |
 | `/trust-me-bro` | You write, change or review tests, or a fix needs proof. |
 | `/did-we-break-it` | A change could break something outside its diff: find it and prove it with a run. |
-| `/statechart` | The order of steps matters: try every path through a flow and find the one that breaks a rule. |
+| `/statechart` | The order of steps matters: try every path through a flow and find the one that breaks a rule. Start it with `tla` when something must really happen in the end. |
 | `/sharpen` | A task needs to go deeper, not bigger. |
 | `/catch-me-up` | The reader comes back and asks where things stand or what is pending. |
 | `/never-again` | The same mistake keeps coming back in a repo: make it impossible. |
