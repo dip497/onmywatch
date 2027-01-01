@@ -9,7 +9,7 @@ rules() {
   for name in "$@"; do
     f="$(dirname "$0")/../skills/$name/SKILL.md"
     [ -f "$f" ] || continue
-    echo "${name^^} MODE ACTIVE. The rules below apply to every reply. \"stop $name\" turns it off for this session."
+    echo "$(printf '%s' "$name" | tr '[:lower:]' '[:upper:]') MODE ACTIVE. The rules below apply to every reply. \"stop $name\" turns it off for this session."
     echo
     dir="$(cd "$(dirname "$f")" && pwd)"
     awk 'NR==1&&/^---/{fm=1;next} fm&&/^---/{fm=0;next} !fm' "$f" | sed -e "s#\`references/#\`$dir/references/#g" -e "s#~/.onmywatch/profile.md#$PROFILE#g"
